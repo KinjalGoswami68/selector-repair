@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from drift.swde import (
-    decode, find_sites, iter_pages, read_groundtruth, read_page, site_stats, split_header, text_match_counts,
+    clean_value, decode, find_sites, iter_pages, read_groundtruth, read_page, site_stats, split_header, text_match_counts,
 )
 
 FIX = Path(__file__).parent / "fixtures" / "swde"
@@ -78,14 +78,32 @@ def test_site_stats_numbers_on_fixture():
     assert cam["pages"] == 3
     assert cam["encodings"] == {"utf-8": 2, "cp1252": 1}
     assert cam["pages_without_header"] == 1
-    assert cam["fields"]["model"] == {"pages_with_value": 3, "present": 3, "unique_innermost": 3,
-                                      "unique_literal": 2, "yield_innermost": 1.0, "yield_literal": 0.6667}
-    assert cam["fields"]["price"] == {"pages_with_value": 2, "present": 2, "unique_innermost": 1,
-                                      "unique_literal": 0, "yield_innermost": 0.5, "yield_literal": 0.0}
-    book = site_stats("book", "readr", sites[("book", "readr")])
-    assert book["fields"]["author"]["present"] == 1                  # "Ghost Writer" is not on the page
-    assert book["fields"]["author"]["unique_innermost"] == 1
-    assert book["fields"]["title"]["yield_innermost"] == 1.0
+    assert cam["fields"]["model"] == {
+        "pages_with_value": 3, "multi_value_skipped": 0, "pages_used": 3, "present": 3,
+        "unique_innermost": 3, "unique_literal": 2, "values_total": 3, "values_decoded": 0,
+        "yield_innermost": 1.0, "yield_literal": 0.6667}
+    assert cam["fields"]["price"] == {
+        "pages_with_value": 2, "multi_value_skipped": 0, "pages_used": 2, "present": 2,
+        "unique_innermost": 1, "unique_literal": 0, "values_total": 2, "values_decoded": 0,
+        "yield_innermost": 0.5, "yield_literal": 0.0}
+
+
+def test_multi_value_pages_are_skipped_and_counted():
+    book = site_stats("book", "readr", find_sites(FIX)[("book", "readr")])
+    author = book["fields"]["author"]
+    # page 0000 has two authors -> skipped; page 0001's single author is not on the page
+    assert (author["pages_with_value"], author["multi_value_skipped"], author["pages_used"]) == (2, 1, 1)
+    assert (author["present"], author["unique_innermost"], author["yield_innermost"]) == (0, 0, 0.0)
+
+
+def test_html_codes_in_groundtruth_are_decoded_and_counted():
+    assert clean_value("Tom &amp; Jerry") == "Tom & Jerry"
+    assert clean_value(" A&nbsp;B ") == "A B"
+    page = next(p for p in iter_pages(FIX, sites={"readr"}) if p.page_id == "0001")
+    assert page.fields["title"] == ["Tom & Jerry"]
+    title = site_stats("book", "readr", find_sites(FIX)[("book", "readr")])["fields"]["title"]
+    assert (title["values_total"], title["values_decoded"]) == (2, 1)
+    assert title["yield_innermost"] == 1.0     # without decoding, "Tom &amp; Jerry" would never match
 
 
 @pytest.mark.skipif(not REAL_SAMPLE.exists(), reason="real SWDE sample page not downloaded")

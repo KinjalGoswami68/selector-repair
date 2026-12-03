@@ -1,0 +1,4943 @@
+{
+  "generated_utc": "2026-12-03T14:33:39+00:00",
+  "root": "C:\\Users\\HP\\Documents\\selector-repair\\data\\raw\\swde",
+  "max_pages_per_site": null,
+  "seconds": 33.9,
+  "definitions": {
+    "yield_innermost": "OFFICIAL. Over single-value pages: the value is the full normalised text of exactly one innermost element (an element with no child of the same text)",
+    "yield_literal": "same, but counting every element (wrappers with identical text count too)",
+    "present": "the value is the full normalised text of at least one element",
+    "multi_value_skipped": "pages where the field has more than one ground-truth value; not used",
+    "values_decoded": "ground-truth values changed by html.unescape (e.g. &amp; -> &)"
+  },
+  "overall": {
+    "pages_with_value": 46972,
+    "multi_value_skipped": 5715,
+    "pages_used": 41257,
+    "present": 32075,
+    "unique_innermost": 22976,
+    "unique_literal": 15866,
+    "values_total": 589821,
+    "values_decoded": 29733,
+    "yield_innermost": 0.5569,
+    "yield_literal": 0.3846,
+    "pages": 12000,
+    "sites": 80
+  },
+  "verticals": {
+    "auto": {
+      "pages_with_value": 5826,
+      "multi_value_skipped": 1101,
+      "pages_used": 4725,
+      "present": 3610,
+      "unique_innermost": 3136,
+      "unique_literal": 2695,
+      "values_total": 82585,
+      "values_decoded": 3060,
+      "yield_innermost": 0.6637,
+      "yield_literal": 0.5704,
+      "pages": 1500,
+      "sites": 10
+    },
+    "book": {
+      "pages_with_value": 7476,
+      "multi_value_skipped": 196,
+      "pages_used": 7280,
+      "present": 4100,
+      "unique_innermost": 2141,
+      "unique_literal": 1840,
+      "values_total": 103180,
+      "values_decoded": 3408,
+      "yield_innermost": 0.2941,
+      "yield_literal": 0.2527,
+      "pages": 1500,
+      "sites": 10
+    },
+    "camera": {
+      "pages_with_value": 4483,
+      "multi_value_skipped": 1436,
+      "pages_used": 3047,
+      "present": 2894,
+      "unique_innermost": 1608,
+      "unique_literal": 892,
+      "values_total": 20657,
+      "values_decoded": 890,
+      "yield_innermost": 0.5277,
+      "yield_literal": 0.2927,
+      "pages": 1500,
+      "sites": 10
+    },
+    "job": {
+      "pages_with_value": 5700,
+      "multi_value_skipped": 274,
+      "pages_used": 5426,
+      "present": 4953,
+      "unique_innermost": 3652,
+      "unique_literal": 2215,
+      "values_total": 79774,
+      "values_decoded": 7319,
+      "yield_innermost": 0.6731,
+      "yield_literal": 0.4082,
+      "pages": 1500,
+      "sites": 10
+    },
+    "movie": {
+      "pages_with_value": 5983,
+      "multi_value_skipped": 987,
+      "pages_used": 4996,
+      "present": 4504,
+      "unique_innermost": 3504,
+      "unique_literal": 1704,
+      "values_total": 96340,
+      "values_decoded": 289,
+      "yield_innermost": 0.7014,
+      "yield_literal": 0.3411,
+      "pages": 1500,
+      "sites": 10
+    },
+    "nbaplayer": {
+      "pages_with_value": 5850,
+      "multi_value_skipped": 8,
+      "pages_used": 5842,
+      "present": 3910,
+      "unique_innermost": 2707,
+      "unique_literal": 2265,
+      "values_total": 17219,
+      "values_decoded": 6204,
+      "yield_innermost": 0.4634,
+      "yield_literal": 0.3877,
+      "pages": 1500,
+      "sites": 10
+    },
+    "restaurant": {
+      "pages_with_value": 5954,
+      "multi_value_skipped": 1394,
+      "pages_used": 4560,
+      "present": 3360,
+      "unique_innermost": 2850,
+      "unique_literal": 1823,
+      "values_total": 119391,
+      "values_decoded": 7454,
+      "yield_innermost": 0.625,
+      "yield_literal": 0.3998,
+      "pages": 1500,
+      "sites": 10
+    },
+    "university": {
+      "pages_with_value": 5700,
+      "multi_value_skipped": 319,
+      "pages_used": 5381,
+      "present": 4744,
+      "unique_innermost": 3378,
+      "unique_literal": 2432,
+      "values_total": 70675,
+      "values_decoded": 1109,
+      "yield_innermost": 0.6278,
+      "yield_literal": 0.452,
+      "pages": 1500,
+      "sites": 10
+    }
+  },
+  "sites": [
+    {
+      "vertical": "auto",
+      "site": "aol",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1845,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 5,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "autobytel",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1816,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 3998,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 149,
+          "unique_innermost": 149,
+          "unique_literal": 149,
+          "values_total": 1994,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "automotive",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "autoweb",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1998,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "carquotes",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "cars",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 148,
+          "multi_value_skipped": 79,
+          "pages_used": 69,
+          "present": 69,
+          "unique_innermost": 69,
+          "unique_literal": 69,
+          "values_total": 1168,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 131,
+          "multi_value_skipped": 0,
+          "pages_used": 131,
+          "present": 131,
+          "unique_innermost": 131,
+          "unique_literal": 131,
+          "values_total": 607,
+          "values_decoded": 607,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 141,
+          "unique_literal": 0,
+          "values_total": 657,
+          "values_decoded": 2,
+          "yield_innermost": 0.94,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 148,
+          "multi_value_skipped": 0,
+          "pages_used": 148,
+          "present": 15,
+          "unique_innermost": 15,
+          "unique_literal": 15,
+          "values_total": 647,
+          "values_decoded": 552,
+          "yield_innermost": 0.1014,
+          "yield_literal": 0.1014
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "kbb",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 20,
+          "unique_literal": 20,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.1333,
+          "yield_literal": 0.1333
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "motortrend",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1267,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2534,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 1267,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1267,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "msn",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 125,
+          "pages_used": 25,
+          "present": 25,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 3623,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 68,
+          "unique_innermost": 65,
+          "unique_literal": 65,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.4333,
+          "yield_literal": 0.4333
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 147,
+          "pages_used": 3,
+          "present": 3,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 3901,
+          "values_decoded": 1894,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "auto",
+      "site": "yahoo",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "engine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "fuel_economy": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 146,
+          "unique_literal": 146,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9733,
+          "yield_literal": 0.9733
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "abebooks",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 17,
+          "pages_used": 133,
+          "present": 133,
+          "unique_innermost": 4,
+          "unique_literal": 0,
+          "values_total": 2280,
+          "values_decoded": 0,
+          "yield_innermost": 0.0301,
+          "yield_literal": 0.0
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1993,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "publisher": {
+          "pages_with_value": 138,
+          "multi_value_skipped": 0,
+          "pages_used": 138,
+          "present": 138,
+          "unique_innermost": 137,
+          "unique_literal": 137,
+          "values_total": 1850,
+          "values_decoded": 0,
+          "yield_innermost": 0.9928,
+          "yield_literal": 0.9928
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "amazon",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 16,
+          "pages_used": 134,
+          "present": 134,
+          "unique_innermost": 114,
+          "unique_literal": 114,
+          "values_total": 2294,
+          "values_decoded": 0,
+          "yield_innermost": 0.8507,
+          "yield_literal": 0.8507
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1994,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1994,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 59,
+          "unique_innermost": 27,
+          "unique_literal": 5,
+          "values_total": 2000,
+          "values_decoded": 1,
+          "yield_innermost": 0.18,
+          "yield_literal": 0.0333
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "barnesandnoble",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 17,
+          "pages_used": 133,
+          "present": 133,
+          "unique_innermost": 86,
+          "unique_literal": 86,
+          "values_total": 2372,
+          "values_decoded": 0,
+          "yield_innermost": 0.6466,
+          "yield_literal": 0.6466
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 73,
+          "unique_innermost": 10,
+          "unique_literal": 10,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0667,
+          "yield_literal": 0.0667
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "bookdepository",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 18,
+          "pages_used": 132,
+          "present": 132,
+          "unique_innermost": 126,
+          "unique_literal": 0,
+          "values_total": 2311,
+          "values_decoded": 18,
+          "yield_innermost": 0.9545,
+          "yield_literal": 0.0
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "publication_date": {
+          "pages_with_value": 146,
+          "multi_value_skipped": 0,
+          "pages_used": 146,
+          "present": 146,
+          "unique_innermost": 146,
+          "unique_literal": 146,
+          "values_total": 1915,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "publisher": {
+          "pages_with_value": 148,
+          "multi_value_skipped": 0,
+          "pages_used": 148,
+          "present": 148,
+          "unique_innermost": 146,
+          "unique_literal": 0,
+          "values_total": 1976,
+          "values_decoded": 224,
+          "yield_innermost": 0.9865,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 141,
+          "unique_literal": 141,
+          "values_total": 2000,
+          "values_decoded": 29,
+          "yield_innermost": 0.94,
+          "yield_literal": 0.94
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "booksamillion",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 29,
+          "pages_used": 121,
+          "present": 121,
+          "unique_innermost": 121,
+          "unique_literal": 121,
+          "values_total": 2645,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 13,
+          "unique_innermost": 5,
+          "unique_literal": 3,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0333,
+          "yield_literal": 0.02
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "borders",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 10,
+          "pages_used": 140,
+          "present": 140,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2229,
+          "values_decoded": 18,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 1,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 522,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 9,
+          "unique_literal": 9,
+          "values_total": 2000,
+          "values_decoded": 27,
+          "yield_innermost": 0.06,
+          "yield_literal": 0.06
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "buy",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 2,
+          "pages_used": 147,
+          "present": 147,
+          "unique_innermost": 124,
+          "unique_literal": 124,
+          "values_total": 2024,
+          "values_decoded": 0,
+          "yield_innermost": 0.8435,
+          "yield_literal": 0.8435
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 1,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 2000,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 148,
+          "unique_literal": 148,
+          "values_total": 2000,
+          "values_decoded": 116,
+          "yield_innermost": 0.9867,
+          "yield_literal": 0.9867
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 113,
+          "unique_literal": 113,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.7533,
+          "yield_literal": 0.7533
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "christianbook",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 29,
+          "pages_used": 121,
+          "present": 121,
+          "unique_innermost": 114,
+          "unique_literal": 114,
+          "values_total": 2309,
+          "values_decoded": 0,
+          "yield_innermost": 0.9421,
+          "yield_literal": 0.9421
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 121,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 1,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 65,
+          "yield_innermost": 0.0067,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "deepdiscount",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 31,
+          "pages_used": 119,
+          "present": 119,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2501,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 29,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "book",
+      "site": "waterstones",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "author": {
+          "pages_with_value": 147,
+          "multi_value_skipped": 27,
+          "pages_used": 120,
+          "present": 120,
+          "unique_innermost": 119,
+          "unique_literal": 119,
+          "values_total": 2498,
+          "values_decoded": 0,
+          "yield_innermost": 0.9917,
+          "yield_literal": 0.9917
+        },
+        "isbn_13": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publication_date": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1998,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "publisher": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1998,
+          "values_decoded": 56,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 303,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "amazon",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 3534,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 148,
+          "unique_literal": 0,
+          "values_total": 1767,
+          "values_decoded": 6,
+          "yield_innermost": 0.9867,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 29,
+          "unique_literal": 26,
+          "values_total": 1767,
+          "values_decoded": 0,
+          "yield_innermost": 0.1933,
+          "yield_literal": 0.1733
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "beachaudio",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 126,
+          "pages_used": 24,
+          "present": 24,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 441,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 494,
+          "values_decoded": 133,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 88,
+          "unique_literal": 88,
+          "values_total": 247,
+          "values_decoded": 0,
+          "yield_innermost": 0.5867,
+          "yield_literal": 0.5867
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "buy",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 33,
+          "pages_used": 117,
+          "present": 117,
+          "unique_innermost": 51,
+          "unique_literal": 51,
+          "values_total": 633,
+          "values_decoded": 0,
+          "yield_innermost": 0.4359,
+          "yield_literal": 0.4359
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 95,
+          "pages_used": 55,
+          "present": 52,
+          "unique_innermost": 11,
+          "unique_literal": 11,
+          "values_total": 828,
+          "values_decoded": 0,
+          "yield_innermost": 0.2,
+          "yield_literal": 0.2
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 19,
+          "unique_literal": 0,
+          "values_total": 500,
+          "values_decoded": 0,
+          "yield_innermost": 0.1267,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "compsource",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 122,
+          "pages_used": 28,
+          "present": 28,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 876,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 860,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 123,
+          "unique_literal": 70,
+          "values_total": 430,
+          "values_decoded": 0,
+          "yield_innermost": 0.82,
+          "yield_literal": 0.4667
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "ecost",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 148,
+          "multi_value_skipped": 0,
+          "pages_used": 148,
+          "present": 148,
+          "unique_innermost": 148,
+          "unique_literal": 148,
+          "values_total": 917,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 46,
+          "unique_literal": 0,
+          "values_total": 923,
+          "values_decoded": 0,
+          "yield_innermost": 0.3067,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 146,
+          "multi_value_skipped": 0,
+          "pages_used": 146,
+          "present": 146,
+          "unique_innermost": 146,
+          "unique_literal": 0,
+          "values_total": 911,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "jr",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 367,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 22,
+          "unique_literal": 22,
+          "values_total": 367,
+          "values_decoded": 52,
+          "yield_innermost": 0.1467,
+          "yield_literal": 0.1467
+        },
+        "price": {
+          "pages_with_value": 139,
+          "multi_value_skipped": 0,
+          "pages_used": 139,
+          "present": 139,
+          "unique_innermost": 4,
+          "unique_literal": 4,
+          "values_total": 342,
+          "values_decoded": 0,
+          "yield_innermost": 0.0288,
+          "yield_literal": 0.0288
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "newegg",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 59,
+          "pages_used": 91,
+          "present": 91,
+          "unique_innermost": 36,
+          "unique_literal": 36,
+          "values_total": 321,
+          "values_decoded": 0,
+          "yield_innermost": 0.3956,
+          "yield_literal": 0.3956
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 7,
+          "unique_literal": 5,
+          "values_total": 220,
+          "values_decoded": 205,
+          "yield_innermost": 0.0467,
+          "yield_literal": 0.0333
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 220,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "onsale",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 261,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 261,
+          "values_decoded": 261,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 135,
+          "unique_literal": 135,
+          "values_total": 261,
+          "values_decoded": 0,
+          "yield_innermost": 0.9,
+          "yield_literal": 0.9
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "pcnation",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 101,
+          "pages_used": 49,
+          "present": 49,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 410,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 468,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 234,
+          "values_decoded": 0,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "camera",
+      "site": "thenerds",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "manufacturer": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 870,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "model": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 618,
+          "values_decoded": 233,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "price": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 146,
+          "unique_literal": 146,
+          "values_total": 309,
+          "values_decoded": 0,
+          "yield_innermost": 0.9733,
+          "yield_literal": 0.9733
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "careerbuilder",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 127,
+          "unique_literal": 3,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.8467,
+          "yield_literal": 0.02
+        },
+        "date_posted": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 132,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.88,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "dice",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 143,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 26,
+          "yield_innermost": 0.9533,
+          "yield_literal": 0.0
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "hotjobs",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 8,
+          "unique_literal": 8,
+          "values_total": 2000,
+          "values_decoded": 44,
+          "yield_innermost": 0.0533,
+          "yield_literal": 0.0533
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 80,
+          "unique_innermost": 80,
+          "unique_literal": 80,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.5333,
+          "yield_literal": 0.5333
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 149,
+          "values_total": 2000,
+          "values_decoded": 1010,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.9933
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 2080,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "job",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 73,
+          "unique_innermost": 21,
+          "unique_literal": 21,
+          "values_total": 2000,
+          "values_decoded": 2000,
+          "yield_innermost": 0.14,
+          "yield_literal": 0.14
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 126,
+          "unique_innermost": 17,
+          "unique_literal": 17,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.1133,
+          "yield_literal": 0.1133
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 124,
+          "pages_used": 26,
+          "present": 26,
+          "unique_innermost": 26,
+          "unique_literal": 26,
+          "values_total": 3774,
+          "values_decoded": 45,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "jobcircle",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 2000,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 141,
+          "unique_literal": 141,
+          "values_total": 2000,
+          "values_decoded": 36,
+          "yield_innermost": 0.94,
+          "yield_literal": 0.94
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "jobtarget",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 147,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.98,
+          "yield_literal": 0.0
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 2,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "monster",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 148,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "date_posted": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 136,
+          "unique_literal": 136,
+          "values_total": 2000,
+          "values_decoded": 8,
+          "yield_innermost": 0.9067,
+          "yield_literal": 0.9067
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "nettemps",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "rightitjobs",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 149,
+          "values_total": 2000,
+          "values_decoded": 10,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.9933
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 135,
+          "unique_literal": 135,
+          "values_total": 2000,
+          "values_decoded": 51,
+          "yield_innermost": 0.9,
+          "yield_literal": 0.9
+        }
+      }
+    },
+    {
+      "vertical": "job",
+      "site": "techcentric",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "company": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        },
+        "date_posted": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "location": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 143,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 7,
+          "yield_innermost": 0.9533,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "allmovie",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 14,
+          "pages_used": 136,
+          "present": 136,
+          "unique_innermost": 28,
+          "unique_literal": 0,
+          "values_total": 2115,
+          "values_decoded": 0,
+          "yield_innermost": 0.2059,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 68,
+          "pages_used": 82,
+          "present": 82,
+          "unique_innermost": 82,
+          "unique_literal": 0,
+          "values_total": 2738,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 75,
+          "unique_innermost": 75,
+          "unique_literal": 75,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.5,
+          "yield_literal": 0.5
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 37,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 8,
+          "yield_innermost": 0.2467,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "amctv",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 6,
+          "pages_used": 144,
+          "present": 20,
+          "unique_innermost": 9,
+          "unique_literal": 9,
+          "values_total": 2199,
+          "values_decoded": 0,
+          "yield_innermost": 0.0625,
+          "yield_literal": 0.0625
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1995,
+          "values_decoded": 50,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 5,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 70,
+          "unique_literal": 70,
+          "values_total": 2000,
+          "values_decoded": 19,
+          "yield_innermost": 0.4667,
+          "yield_literal": 0.4667
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "boxofficemojo",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 5,
+          "pages_used": 145,
+          "present": 145,
+          "unique_innermost": 102,
+          "unique_literal": 0,
+          "values_total": 2049,
+          "values_decoded": 0,
+          "yield_innermost": 0.7034,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 106,
+          "unique_literal": 106,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.7067,
+          "yield_literal": 0.7067
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 140,
+          "unique_innermost": 55,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 14,
+          "yield_innermost": 0.3667,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "hollywood",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 12,
+          "pages_used": 137,
+          "present": 137,
+          "unique_innermost": 69,
+          "unique_literal": 0,
+          "values_total": 2147,
+          "values_decoded": 0,
+          "yield_innermost": 0.5036,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 40,
+          "pages_used": 110,
+          "present": 110,
+          "unique_innermost": 110,
+          "unique_literal": 0,
+          "values_total": 2576,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "iheartmovies",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 8,
+          "pages_used": 142,
+          "present": 142,
+          "unique_innermost": 91,
+          "unique_literal": 0,
+          "values_total": 2123,
+          "values_decoded": 0,
+          "yield_innermost": 0.6408,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 116,
+          "pages_used": 33,
+          "present": 33,
+          "unique_innermost": 33,
+          "unique_literal": 0,
+          "values_total": 4641,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "imdb",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 10,
+          "pages_used": 140,
+          "present": 140,
+          "unique_innermost": 71,
+          "unique_literal": 71,
+          "values_total": 2114,
+          "values_decoded": 67,
+          "yield_innermost": 0.5071,
+          "yield_literal": 0.5071
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 134,
+          "pages_used": 16,
+          "present": 16,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 5607,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1986,
+          "values_decoded": 9,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 16,
+          "unique_innermost": 11,
+          "unique_literal": 6,
+          "values_total": 2000,
+          "values_decoded": 109,
+          "yield_innermost": 0.0733,
+          "yield_literal": 0.04
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "metacritic",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 149,
+          "unique_innermost": 143,
+          "unique_literal": 143,
+          "values_total": 1998,
+          "values_decoded": 0,
+          "yield_innermost": 0.9597,
+          "yield_literal": 0.9597
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1998,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 142,
+          "multi_value_skipped": 0,
+          "pages_used": 142,
+          "present": 142,
+          "unique_innermost": 142,
+          "unique_literal": 142,
+          "values_total": 1900,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "msn",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 20,
+          "pages_used": 130,
+          "present": 130,
+          "unique_innermost": 126,
+          "unique_literal": 0,
+          "values_total": 2231,
+          "values_decoded": 0,
+          "yield_innermost": 0.9692,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 78,
+          "pages_used": 72,
+          "present": 72,
+          "unique_innermost": 56,
+          "unique_literal": 0,
+          "values_total": 3081,
+          "values_decoded": 0,
+          "yield_innermost": 0.7778,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1818,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 146,
+          "unique_literal": 146,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9733,
+          "yield_literal": 0.9733
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "rottentomatoes",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 19,
+          "pages_used": 131,
+          "present": 131,
+          "unique_innermost": 85,
+          "unique_literal": 0,
+          "values_total": 2199,
+          "values_decoded": 0,
+          "yield_innermost": 0.6489,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 119,
+          "pages_used": 31,
+          "present": 31,
+          "unique_innermost": 31,
+          "unique_literal": 0,
+          "values_total": 4703,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 96,
+          "unique_literal": 36,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.64,
+          "yield_literal": 0.24
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "movie",
+      "site": "yahoo",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "director": {
+          "pages_with_value": 148,
+          "multi_value_skipped": 38,
+          "pages_used": 110,
+          "present": 110,
+          "unique_innermost": 84,
+          "unique_literal": 0,
+          "values_total": 2270,
+          "values_decoded": 0,
+          "yield_innermost": 0.7636,
+          "yield_literal": 0.0
+        },
+        "genre": {
+          "pages_with_value": 147,
+          "multi_value_skipped": 0,
+          "pages_used": 147,
+          "present": 147,
+          "unique_innermost": 147,
+          "unique_literal": 0,
+          "values_total": 1924,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "mpaa_rating": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 1928,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "title": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 8,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "espn",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 148,
+          "unique_literal": 148,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 0.9867,
+          "yield_literal": 0.9867
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 434,
+          "values_decoded": 434,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "fanhouse",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 446,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 8,
+          "pages_used": 142,
+          "present": 142,
+          "unique_innermost": 142,
+          "unique_literal": 0,
+          "values_total": 479,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 446,
+          "values_decoded": 446,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 446,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "foxsports",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 425,
+          "values_decoded": 425,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 425,
+          "values_decoded": 425,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 425,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 425,
+          "values_decoded": 425,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "msnca",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 16,
+          "unique_innermost": 16,
+          "unique_literal": 16,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 0.1067,
+          "yield_literal": 0.1067
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "nba",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 434,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "team": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 434,
+          "values_decoded": 434,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "si",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 515,
+          "values_decoded": 515,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 515,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 515,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 2,
+          "unique_innermost": 1,
+          "unique_literal": 1,
+          "values_total": 515,
+          "values_decoded": 515,
+          "yield_innermost": 0.0067,
+          "yield_literal": 0.0067
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "slam",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 423,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 423,
+          "values_decoded": 3,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 423,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 423,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "usatoday",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 436,
+          "values_decoded": 436,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 436,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 436,
+          "values_decoded": 436,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 436,
+          "values_decoded": 436,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "wiki",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 420,
+          "values_decoded": 420,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 420,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 420,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 420,
+          "values_decoded": 420,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "nbaplayer",
+      "site": "yahoo",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "height": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 438,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 438,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "team": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 438,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "weight": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 438,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "fodors",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 40,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 148,
+          "unique_literal": 148,
+          "values_total": 2037,
+          "values_decoded": 0,
+          "yield_innermost": 0.9867,
+          "yield_literal": 0.9867
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 235,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "frommers",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 4,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 1,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 167,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "gayot",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 8000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 70,
+          "pages_used": 80,
+          "present": 80,
+          "unique_innermost": 79,
+          "unique_literal": 0,
+          "values_total": 3331,
+          "values_decoded": 0,
+          "yield_innermost": 0.9875,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 3,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "opentable",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4089,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "pickarestaurant",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4000,
+          "values_decoded": 4000,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 2000,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "restaurantica",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 8000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 14,
+          "pages_used": 136,
+          "present": 136,
+          "unique_innermost": 136,
+          "unique_literal": 136,
+          "values_total": 2264,
+          "values_decoded": 105,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 146,
+          "multi_value_skipped": 0,
+          "pages_used": 146,
+          "present": 146,
+          "unique_innermost": 146,
+          "unique_literal": 146,
+          "values_total": 1977,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "tripadvisor",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 9927,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 115,
+          "multi_value_skipped": 0,
+          "pages_used": 115,
+          "present": 115,
+          "unique_innermost": 115,
+          "unique_literal": 12,
+          "values_total": 1849,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.1043
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 672,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 144,
+          "multi_value_skipped": 0,
+          "pages_used": 144,
+          "present": 144,
+          "unique_innermost": 144,
+          "unique_literal": 42,
+          "values_total": 1935,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.2917
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "urbanspoon",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 7998,
+          "values_decoded": 2,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 110,
+          "pages_used": 40,
+          "present": 40,
+          "unique_innermost": 40,
+          "unique_literal": 0,
+          "values_total": 3826,
+          "values_decoded": 55,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 144,
+          "unique_literal": 144,
+          "values_total": 2000,
+          "values_decoded": 162,
+          "yield_innermost": 0.96,
+          "yield_literal": 0.96
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 1994,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "usdiners",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4322,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 149,
+          "multi_value_skipped": 0,
+          "pages_used": 149,
+          "present": 149,
+          "unique_innermost": 145,
+          "unique_literal": 145,
+          "values_total": 1999,
+          "values_decoded": 0,
+          "yield_innermost": 0.9732,
+          "yield_literal": 0.9732
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 104,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 7,
+          "yield_innermost": 0.6933,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "restaurant",
+      "site": "zagat",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "address": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 5848,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "cuisine": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1997,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 1,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1998,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "collegeboard",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 14,
+          "unique_literal": 14,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0933,
+          "yield_literal": 0.0933
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 113,
+          "pages_used": 37,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 4346,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "collegenavigator",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 141,
+          "unique_literal": 141,
+          "values_total": 2000,
+          "values_decoded": 29,
+          "yield_innermost": 0.94,
+          "yield_literal": 0.94
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 449,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 130,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.8667,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "collegeprowler",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 138,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.92,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "collegetoolkit",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "ecampustours",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1063,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1063,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1063,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1063,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "embark",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 149,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.9933,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "matchcollege",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 56,
+          "pages_used": 94,
+          "present": 94,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2658,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 79,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.5267,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "princetonreview",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 615,
+          "values_decoded": 9,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 615,
+          "values_decoded": 615,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 27,
+          "unique_literal": 27,
+          "values_total": 615,
+          "values_decoded": 0,
+          "yield_innermost": 0.18,
+          "yield_literal": 0.18
+        },
+        "website": {
+          "pages_with_value": 0,
+          "multi_value_skipped": 0,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 0,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "studentaid",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 150,
+          "pages_used": 0,
+          "present": 0,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 5466,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 0.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 2000,
+          "values_decoded": 0,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        }
+      }
+    },
+    {
+      "vertical": "university",
+      "site": "usnews",
+      "pages": 150,
+      "encodings": {
+        "utf-8": 150
+      },
+      "pages_without_header": 0,
+      "missing_pages_dir": false,
+      "fields": {
+        "name": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 0,
+          "unique_literal": 0,
+          "values_total": 1027,
+          "values_decoded": 7,
+          "yield_innermost": 0.0,
+          "yield_literal": 0.0
+        },
+        "phone": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1027,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "type": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1027,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        },
+        "website": {
+          "pages_with_value": 150,
+          "multi_value_skipped": 0,
+          "pages_used": 150,
+          "present": 150,
+          "unique_innermost": 150,
+          "unique_literal": 150,
+          "values_total": 1027,
+          "values_decoded": 0,
+          "yield_innermost": 1.0,
+          "yield_literal": 1.0
+        }
+      }
+    }
+  ]
+}

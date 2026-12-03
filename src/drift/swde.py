@@ -15,6 +15,7 @@ SWDE quirks handled here:
 
 from __future__ import annotations
 
+import html as html_lib
 import os
 import re
 from pathlib import Path
@@ -137,13 +138,43 @@ def iter_pages(
         yield from iter_site(vertical, site, info, max_pages_per_site)
 
 
-def iter_site(vertical: str, site: str, info: dict, max_pages: int | None = None) -> Iterator[SwdePage]:
-    gt = {}
+def clean_value(value: str) -> str:
+    """Decode HTML codes left in SWDE ground truth (e.g. "Tom &amp; Jerry" -> "Tom & Jerry").
+    The judge compares against parsed page text, where the parser has already decoded them."""
+    return html_lib.unescape(value).strip()
+
+
+def load_groundtruth(vertical: str, site: str, info: dict) -> tuple[dict[str, dict[str, list[str]]], dict]:
+    """Read every ground-truth file of a site, with values decoded by clean_value.
+
+    Returns (gt, decoding) where gt = {field: {page_id: [values]}} and
+    decoding = {field: {"values_total": n, "values_decoded": m}}; m counts values that clean_value changed.
+    """
+    gt, decoding = {}, {}
     for field, path in sorted(info["groundtruth"].items()):
         v, s, f, values = read_groundtruth(path)
         if (v, s, f) != (vertical, site, field):
             raise ValueError(f"{path}: header says {v}/{s}/{f}, file name says {vertical}/{site}/{field}")
-        gt[field] = values
+        total = changed = 0
+        cleaned: dict[str, list[str]] = {}
+        for page_id, vals in values.items():
+            out = []
+            for val in vals:
+                c = clean_value(val)
+                total += 1
+                changed += c != val
+                if c:
+                    out.append(c)
+            cleaned[page_id] = out
+        gt[field] = cleaned
+        decoding[field] = {"values_total": total, "values_decoded": changed}
+    return gt, decoding
+
+
+def iter_site(vertical: str, site: str, info: dict, max_pages: int | None = None) -> Iterator[SwdePage]:
+    """Pages of one site. Values are decoded; multi-value fields are passed through as lists
+    (callers decide; swde_stats skips them, per the owner's rule)."""
+    gt, _ = load_groundtruth(vertical, site, info)
     pages = sorted(info["pages_dir"].glob("*.htm"))
     if max_pages is not None:
         pages = pages[:max_pages]
@@ -185,39 +216,46 @@ def text_match_counts(html: str, values: list[str]) -> dict[str, tuple[int, int]
 def site_stats(vertical: str, site: str, info: dict, max_pages: int | None = None) -> dict:
     """Per-site page count, encodings, header presence, and per-field yield. Picklable for multiprocessing.
 
-    For each field, over the pages that HAVE a ground-truth value:
-      present          : some value is the full text of at least one innermost element
-      unique_innermost : some value is the full text of exactly ONE innermost element  (our yield)
-      unique_literal   : some value is the full text of exactly ONE element of any kind
+    For each field:
+      pages_with_value     : pages with at least one ground-truth value
+      multi_value_skipped  : of those, pages with MORE than one value; skipped (owner's rule)
+      pages_used           : pages with exactly one value; the denominator below
+      present              : the value is the full text of at least one element
+      unique_innermost     : the value is the full text of exactly ONE innermost element  (OFFICIAL yield)
+      unique_literal       : the value is the full text of exactly ONE element of any kind (reported alongside)
+      values_total / values_decoded : ground-truth values, and how many HTML-code decoding changed
     """
-    gt = {}
-    for field, path in sorted(info["groundtruth"].items()):
-        _, _, _, values = read_groundtruth(path)
-        gt[field] = values
+    gt, decoding = load_groundtruth(vertical, site, info)
     pages = sorted(info["pages_dir"].glob("*.htm")) if info["pages_dir"] else []
     if max_pages is not None:
         pages = pages[:max_pages]
 
     encodings: dict[str, int] = {}
     no_header = 0
-    fields = {f: {"pages_with_value": 0, "present": 0, "unique_innermost": 0, "unique_literal": 0} for f in gt}
+    keys = ("pages_with_value", "multi_value_skipped", "pages_used", "present", "unique_innermost", "unique_literal")
+    fields = {f: dict.fromkeys(keys, 0) | decoding[f] for f in gt}
     for path in pages:
         url, html, enc = read_page(path)
         encodings[enc] = encodings.get(enc, 0) + 1
         no_header += url is None
         page_values = {f: vals.get(path.stem, []) for f, vals in gt.items()}
-        all_values = [v for vals in page_values.values() for v in vals]
-        counts = text_match_counts(html, all_values)
+        single = {f: vals[0] for f, vals in page_values.items() if len(vals) == 1}
+        counts = text_match_counts(html, list(single.values()))
         for f, vals in page_values.items():
             if not vals:
                 continue
             c = fields[f]
             c["pages_with_value"] += 1
-            c["present"] += any(counts[v][1] >= 1 for v in vals)
-            c["unique_innermost"] += any(counts[v][1] == 1 for v in vals)
-            c["unique_literal"] += any(counts[v][0] == 1 for v in vals)
+            if len(vals) > 1:
+                c["multi_value_skipped"] += 1
+                continue
+            literal, innermost = counts[vals[0]]
+            c["pages_used"] += 1
+            c["present"] += innermost >= 1
+            c["unique_innermost"] += innermost == 1
+            c["unique_literal"] += literal == 1
     for c in fields.values():
-        n = c["pages_with_value"]
+        n = c["pages_used"]
         c["yield_innermost"] = round(c["unique_innermost"] / n, 4) if n else 0.0
         c["yield_literal"] = round(c["unique_literal"] / n, 4) if n else 0.0
     return {

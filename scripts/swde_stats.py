@@ -26,9 +26,10 @@ from drift.swde import find_sites, site_stats  # noqa: E402
 
 def _sum(rows: list[dict]) -> dict:
     """Add up per-site field counts into totals for a vertical or for everything."""
-    keys = ("pages_with_value", "present", "unique_innermost", "unique_literal")
+    keys = ("pages_with_value", "multi_value_skipped", "pages_used", "present",
+            "unique_innermost", "unique_literal", "values_total", "values_decoded")
     tot = {k: sum(f[k] for r in rows for f in r["fields"].values()) for k in keys}
-    n = tot["pages_with_value"]
+    n = tot["pages_used"]
     tot["yield_innermost"] = round(tot["unique_innermost"] / n, 4) if n else 0.0
     tot["yield_literal"] = round(tot["unique_literal"] / n, 4) if n else 0.0
     tot["pages"] = sum(r["pages"] for r in rows)
@@ -54,7 +55,7 @@ def main() -> int:
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(site_stats, *zip(*jobs)))
 
-    print(f"{'vertical':<11}{'site':<17}{'pages':>6}  per field: yield innermost / literal  (n = pages with a value)")
+    print(f"{'vertical':<11}{'site':<17}{'pages':>6}  per field: OFFICIAL yield (innermost) / literal  (n = single-value pages used)")
     by_vertical: dict[str, list[dict]] = {}
     for r in results:
         by_vertical.setdefault(r["vertical"], []).append(r)
@@ -66,7 +67,7 @@ def main() -> int:
         if set(r["encodings"]) - {"utf-8"}:
             notes.append(f"encodings {r['encodings']}")
         fields = "  ".join(
-            f"{f} {c['yield_innermost']:.0%}/{c['yield_literal']:.0%} (n={c['pages_with_value']})"
+            f"{f} {c['yield_innermost']:.0%}/{c['yield_literal']:.0%} (n={c['pages_used']})"
             for f, c in r["fields"].items()
         )
         print(f"{r['vertical']:<11}{r['site']:<17}{r['pages']:>6}  {fields}  {'; '.join(notes)}")
@@ -76,10 +77,15 @@ def main() -> int:
     for v, t in verticals.items():
         print(f"  {v:<11} sites {t['sites']:>2}  pages {t['pages']:>6}  "
               f"yield innermost {t['yield_innermost']:.1%}  literal {t['yield_literal']:.1%}  "
-              f"present {t['present'] / max(t['pages_with_value'], 1):.1%}")
+              f"present {t['present'] / max(t['pages_used'], 1):.1%}  "
+              f"multi-value pages skipped {t['multi_value_skipped']:,}  values decoded {t['values_decoded']:,}")
     overall = _sum(results)
     print(f"  {'ALL':<11} sites {overall['sites']:>2}  pages {overall['pages']:>6}  "
           f"yield innermost {overall['yield_innermost']:.1%}  literal {overall['yield_literal']:.1%}")
+    print(f"\nField-pages with a value: {overall['pages_with_value']:,}; skipped because the field had more than "
+          f"one value: {overall['multi_value_skipped']:,}; used: {overall['pages_used']:,}")
+    print(f"Ground-truth values changed by HTML-code decoding: {overall['values_decoded']:,} "
+          f"of {overall['values_total']:,} (all pages in the ground-truth files, not only extracted ones)")
 
     out = {
         "generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -87,10 +93,12 @@ def main() -> int:
         "max_pages_per_site": args.max_pages_per_site,
         "seconds": round(time.time() - started, 1),
         "definitions": {
-            "yield_innermost": "share of pages with a ground-truth value where some value is the full "
-                               "normalised text of exactly one innermost element",
+            "yield_innermost": "OFFICIAL. Over single-value pages: the value is the full normalised text "
+                               "of exactly one innermost element (an element with no child of the same text)",
             "yield_literal": "same, but counting every element (wrappers with identical text count too)",
-            "present": "some value is the full normalised text of at least one element",
+            "present": "the value is the full normalised text of at least one element",
+            "multi_value_skipped": "pages where the field has more than one ground-truth value; not used",
+            "values_decoded": "ground-truth values changed by html.unescape (e.g. &amp; -> &)",
         },
         "overall": overall,
         "verticals": verticals,
