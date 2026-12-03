@@ -1,0 +1,4 @@
+selectolax
+pytest
+requests
+python-dotenv
