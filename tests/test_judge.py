@@ -65,3 +65,13 @@ def test_check_template_fraction():
     assert check_template("span.t", pages) == 0.5
     assert check_template("span.t", []) == 0.0
     assert check_template("span[", pages) == 0.0
+
+
+def test_check_gold_requires_unique_match_on_snippet_and_full_page():
+    full = "<div><span class='p'>₹549</span></div><aside><span class='p'>₹549</span></aside>"
+    snippet = "<div><span class='p'>₹549</span></div>"  # pruning dropped the <aside>
+    from drift.judge import check_gold
+    assert check("span.p", snippet, "₹549") is True          # looks fine in the snippet...
+    assert check_gold("span.p", snippet, full, "₹549") is False  # ...but is not unique on the real page
+    assert check_gold("div span.p", snippet, full, "₹549") is True
+    assert check_gold("div span.p", snippet, full, "₹999") is False

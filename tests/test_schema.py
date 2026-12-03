@@ -58,3 +58,32 @@ def test_write_refuses_invalid_rows(tmp_path):
     with pytest.raises(ValueError):
         write_jsonl([make_row(), make_row(id="bad", gold_selector="span.mrp")], path)
     assert not path.exists()  # nothing written, not even the valid row
+
+
+FULL_PAGE = SNIPPET + '<footer><span class="cost-x9f2">₹549</span></footer>'
+
+
+def test_validate_with_full_page_drops_snippet_only_gold():
+    row = make_row()                       # gold "span.cost-x9f2" is unique in SNIPPET only
+    assert validate(row) == []
+    assert validate(row, FULL_PAGE) == ["gold_fails_full_page"]
+    assert validate(make_row(gold_selector="div.item span.cost-x9f2"), FULL_PAGE) == []
+
+
+def test_gate_counts_rejections_by_reason():
+    from drift.schema import Gate
+    gate = Gate()
+    gone_snippet = '<div class="item"><h1>Shirt</h1></div>'
+    assert gate.admit(make_row(gold_selector="div.item span.cost-x9f2"), FULL_PAGE) is True
+    assert gate.admit(make_row(), FULL_PAGE) is False                                   # full page
+    assert gate.admit(make_row(gold_selector="span.mrp"), FULL_PAGE) is False           # wrong value
+    assert gate.admit(make_row(case_type="gone", gold_status="gone", gold_selector=None,
+                               html_snippet=gone_snippet), gone_snippet + "<p>₹549</p>") is False
+    s = gate.summary()
+    assert (s["seen"], s["accepted"], s["rejected_rows"]) == (4, 1, 3)
+    assert s["yield"] == 0.25
+    assert s["rejections_by_reason"] == {
+        "gold_fails_full_page": 2,   # span.mrp also fails the full page, so it counts there too
+        "gold_fails_snippet": 1,
+        "gone_value_in_full_page": 1,
+    }

@@ -54,6 +54,14 @@ def check(selector: str, html: str, expected: str, unique: bool = True) -> bool:
     return values[0] == normalise(expected)
 
 
+def check_gold(selector: str, snippet: str, full_html: str, expected: str) -> bool:
+    """The rule for GOLD selectors (dataset answers): a unique, correct match on BOTH the pruned
+    snippet the model sees AND the full page. Pruning removes elements, so a selector can look
+    unique in the snippet while matching several elements on the real page. Those rows are dropped.
+    """
+    return check(selector, snippet, expected, unique=True) and check(selector, full_html, expected, unique=True)
+
+
 def check_template(selector: str, pages: Iterable[tuple[str, str]], unique: bool = True) -> float:
     """Fraction of (html, expected) pages on which `check` passes. 0.0 for an empty list."""
     pages = list(pages)

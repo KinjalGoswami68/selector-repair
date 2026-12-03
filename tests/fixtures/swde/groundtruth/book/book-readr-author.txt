@@ -1,0 +1,4 @@
+﻿book	readr	author
+2	2	3	3
+0000	2	Ann Lee	Bo Chan
+0001	1	Ghost Writer

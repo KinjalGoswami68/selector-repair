@@ -1,0 +1,5 @@
+﻿camera	shopa	model
+3	3	3	3
+0000	1	Canon A1
+0001	1	Nikon B2
+0002	1	Café Cam

@@ -6,6 +6,7 @@ JSONL = "JSON Lines": a text file with one JSON object per line. Easy to append 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Iterable, Iterator
@@ -38,49 +39,100 @@ class Row:
     split: str = "train"
 
 
-def validate(row: Row) -> list[str]:
-    """Return a list of problems. An empty list means the row is valid and may be saved."""
+def _text_contains(html: str, value: str | None) -> bool:
+    return bool(value) and normalise(value) in normalise(LexborHTMLParser(html).text(deep=True))
+
+
+def validate(row: Row, full_html: str | None = None) -> list[str]:
+    """Return a list of short rejection codes. An empty list means the row is valid.
+
+    Codes are fixed strings (not sentences) so the Gate below can count them.
+    With full_html (the whole redesigned page), the stricter checks run too:
+      repaired rows: the gold selector must pass check_gold (unique + correct on snippet AND full page);
+      gone rows:     the values must be absent from the full page as well as the snippet.
+    Without full_html only the snippet is checked; that is what write_jsonl can do on its own.
+    """
     errors: list[str] = []
     if row.case_type not in CASE_TYPES:
-        errors.append(f"bad case_type {row.case_type!r}")
+        errors.append("bad_case_type")
     if row.gold_status not in GOLD_STATUSES:
-        errors.append(f"bad gold_status {row.gold_status!r}")
+        errors.append("bad_gold_status")
     if row.split not in SPLITS:
-        errors.append(f"bad split {row.split!r}")
+        errors.append("bad_split")
 
     if row.gold_status == "repaired":
-        if not row.gold_selector:
-            errors.append("repaired row has no gold_selector")
-        elif not row.true_value:
-            errors.append("repaired row has no true_value")
-        elif not check(row.gold_selector, row.html_snippet, row.true_value, unique=True):
-            errors.append("gold_selector fails the judge on html_snippet")
         if row.case_type == "gone":
-            errors.append("case_type gone but gold_status repaired")
+            errors.append("gone_case_but_repaired")
+        if not row.gold_selector:
+            errors.append("repaired_without_selector")
+        elif not row.true_value:
+            errors.append("repaired_without_true_value")
+        else:
+            if not check(row.gold_selector, row.html_snippet, row.true_value, unique=True):
+                errors.append("gold_fails_snippet")
+            if full_html is not None and not check(row.gold_selector, full_html, row.true_value, unique=True):
+                errors.append("gold_fails_full_page")
 
     if row.gold_status == "gone":
         if row.gold_selector is not None:
-            errors.append("gone row must have gold_selector = None")
+            errors.append("gone_with_selector")
         if row.case_type != "gone":
-            errors.append("gold_status gone but case_type is not gone")
-        # The field must really be gone: neither the old nor the true value may appear in the page text.
-        page_text = normalise(LexborHTMLParser(row.html_snippet).text(deep=True))
-        for label, value in (("true_value", row.true_value), ("last_known_value", row.last_known_value)):
-            if value and normalise(value) in page_text:
-                errors.append(f"gone row but {label} still appears in html_snippet")
+            errors.append("gone_status_but_not_gone_case")
+        # Strict on purpose: if either value is still anywhere in the text, the field may not be gone.
+        if _text_contains(row.html_snippet, row.true_value):
+            errors.append("gone_true_value_in_snippet")
+        if _text_contains(row.html_snippet, row.last_known_value):
+            errors.append("gone_last_known_in_snippet")
+        if full_html is not None and (
+            _text_contains(full_html, row.true_value) or _text_contains(full_html, row.last_known_value)
+        ):
+            errors.append("gone_value_in_full_page")
 
     if row.case_type == "silent":
         if not row.returned_value:
-            errors.append("silent row must have a non-empty returned_value")
+            errors.append("silent_without_returned_value")
         elif row.true_value and normalise(row.returned_value) == normalise(row.true_value):
-            errors.append("silent row returns the correct value, so it is not broken")
+            errors.append("silent_but_returns_correct_value")
     if row.case_type == "loud" and row.returned_value is not None:
-        errors.append("loud row must have returned_value = None")
+        errors.append("loud_with_returned_value")
     return errors
 
 
-def is_valid(row: Row) -> bool:
-    return not validate(row)
+def is_valid(row: Row, full_html: str | None = None) -> bool:
+    return not validate(row, full_html)
+
+
+class Gate:
+    """The checkpoint every generated row passes through before saving, with yield bookkeeping.
+
+    The full page is REQUIRED here, so rows that pass the Gate satisfy the full gold rule.
+    gate.admit(row, full_html) -> True/False; gate.summary() -> counts for reporting yield.
+    """
+
+    def __init__(self) -> None:
+        self.seen = 0
+        self.accepted = 0
+        self.rejections: Counter[str] = Counter()  # reason code -> how many rows had it
+        self.rejected_rows = 0
+
+    def admit(self, row: Row, full_html: str) -> bool:
+        self.seen += 1
+        problems = validate(row, full_html)
+        if problems:
+            self.rejected_rows += 1
+            self.rejections.update(problems)  # one row can have several reasons
+            return False
+        self.accepted += 1
+        return True
+
+    def summary(self) -> dict:
+        return {
+            "seen": self.seen,
+            "accepted": self.accepted,
+            "rejected_rows": self.rejected_rows,
+            "yield": round(self.accepted / self.seen, 4) if self.seen else 0.0,
+            "rejections_by_reason": dict(self.rejections.most_common()),
+        }
 
 
 def write_jsonl(rows: Iterable[Row], path: str | Path, append: bool = False) -> int:
