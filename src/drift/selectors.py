@@ -1,0 +1,178 @@
+"""Write CSS selectors for one element, in the styles a human scraper would use.
+
+Styles, in the order we prefer them for GOLD answers:
+  id        : uses an id, the element's own or a nearby ancestor's      (#price, #main span.amount)
+  attribute : uses a meaningful attribute                               (span[itemprop="price"])
+  class     : uses class names                                          (span.price, .box .price)
+  path      : a chain of tags from an id or from <body>                 (#main > div > span)
+              nth-child() is added only in a second variant, used when nothing else is unique.
+
+Every selector returned is VERIFIED: unique and correct (judge rule) on the page it was derived from.
+Hashed-looking names (e.g. css-1x9f2k) are skipped, because they change on every deploy.
+"""
+
+from __future__ import annotations
+
+import re
+
+from selectolax.lexbor import LexborHTMLParser
+
+from .judge import check_parsed, normalise
+
+STYLES = ("id", "attribute", "class", "path")
+MARKER = "data-drift-target"     # the change engine's private mark on the target; never used in selectors
+
+_IDENT = re.compile(r"^-?[A-Za-z_][A-Za-z0-9_-]*$")
+_HASHED = re.compile(r"^(css|sc|jsx|emotion|_)[-_]?[a-z0-9]{4,}$|^[a-z]{0,3}[0-9][a-z0-9]{4,}$", re.IGNORECASE)
+# Attributes a scraper would not key on: layout, events, links, our own marker.
+_SKIP_ATTRS = {"id", "class", "style", "href", "src", "alt", "width", "height", "align", "valign", "bgcolor",
+               "border", "cellpadding", "cellspacing", "colspan", "rowspan", "nowrap", "color", "face", "size",
+               "onclick", "onload", "onmouseover", "onmouseout", "target", "content", "value", "action",
+               "method", "background", "hspace", "vspace", "frameborder", "scrolling", "tabindex", "shape",
+               "coords", "language", "charset", "type"}
+_BLOCKED_TAGS = {"html", "head", "body"}
+
+
+def plain(token: str) -> bool:
+    """A name we can write directly in CSS (no escaping needed)."""
+    return bool(_IDENT.match(token))
+
+
+def looks_hashed(token: str) -> bool:
+    """True for machine-made names like css-1x9f2k or a8f3k2 (unstable across deploys)."""
+    return bool(_HASHED.match(token))
+
+
+def _good(token: str | None) -> bool:
+    return bool(token) and plain(token) and not looks_hashed(token)
+
+
+def classes(node) -> list[str]:
+    raw = node.attributes.get("class") or ""
+    return [c for c in raw.split() if _good(c)]
+
+
+def node_id(node) -> str | None:
+    i = node.attributes.get("id")
+    return i if _good(i) else None
+
+
+def attrs(node) -> list[tuple[str, str]]:
+    """Meaningful (name, value) pairs, e.g. ("itemprop", "price")."""
+    out = []
+    for k, v in node.attributes.items():
+        if k in _SKIP_ATTRS or k.startswith("on") or k.startswith("data-drift") or v is None:
+            continue
+        if not re.match(r"^[a-z][a-z0-9_:-]*$", k):
+            continue
+        v = v.strip()
+        if 0 < len(v) <= 60 and '"' not in v and "\\" not in v and "\n" not in v and not looks_hashed(v):
+            out.append((k, v))
+    return out
+
+
+def ancestors(node, limit: int = 50) -> list:
+    """Parents from nearest to farthest, stopping before the document node."""
+    out = []
+    while node.parent is not None and not node.parent.tag.startswith("-") and len(out) < limit:
+        node = node.parent
+        out.append(node)
+    return out
+
+
+def element_children(node) -> list:
+    return [c for c in node.iter() if not c.tag.startswith("-")]
+
+
+def _nth(node) -> str:
+    """':nth-child(k)' if the parent has other children with the same tag, else ''."""
+    parent = node.parent
+    if parent is None:
+        return ""
+    kids = element_children(parent)
+    if sum(k.tag == node.tag for k in kids) <= 1:
+        return ""
+    return f":nth-child({next(i for i, k in enumerate(kids, 1) if k == node)})"
+
+
+def _path(target, with_nth: bool) -> str | None:
+    steps = []
+    node = target
+    for anc in [target] + ancestors(target):
+        if anc is not target and node_id(anc):
+            return " > ".join([f"#{node_id(anc)}"] + steps[::-1]) if steps else None
+        if anc.tag == "body":
+            return " > ".join(["body"] + steps[::-1]) if steps else None
+        steps.append(anc.tag + (_nth(anc) if with_nth else ""))
+        node = anc
+    return None
+
+
+def candidates(target) -> list[tuple[str, str]]:
+    """Unverified (style, selector) candidates for target, most preferred first within each style."""
+    tag = target.tag
+    out: list[tuple[str, str]] = []
+    own_id, own_cls, own_attrs = node_id(target), classes(target), attrs(target)
+    anc = ancestors(target)[:6]
+
+    if own_id:
+        out += [("id", f"#{own_id}"), ("id", f"{tag}#{own_id}")]
+    for a in anc:
+        aid = node_id(a)
+        if aid:
+            for c in own_cls[:2]:
+                out.append(("id", f"#{aid} {tag}.{c}"))
+                out.append(("id", f"#{aid} .{c}"))
+            out.append(("id", f"#{aid} {tag}"))
+            break
+
+    for k, v in own_attrs:
+        out += [("attribute", f'{tag}[{k}="{v}"]'), ("attribute", f'[{k}="{v}"]')]
+    for a in anc[:3]:
+        for k, v in attrs(a):
+            out.append(("attribute", f'[{k}="{v}"] {tag}'))
+
+    for c in own_cls:
+        out += [("class", f".{c}"), ("class", f"{tag}.{c}")]
+    if len(own_cls) >= 2:
+        out.append(("class", f"{tag}.{own_cls[0]}.{own_cls[1]}"))
+    for a in anc[:4]:
+        for ac in classes(a)[:2]:
+            for c in own_cls[:2]:
+                out.append(("class", f".{ac} .{c}"))
+                out.append(("class", f"{a.tag}.{ac} {tag}.{c}"))
+            out.append(("class", f".{ac} {tag}"))
+            out.append(("class", f".{ac} > {tag}"))
+
+    for with_nth in (False, True):
+        p = _path(target, with_nth)
+        if p:
+            out.append(("path", p))
+    seen, unique = set(), []
+    for style, sel in out:
+        if sel not in seen and tag not in _BLOCKED_TAGS:
+            seen.add(sel)
+            unique.append((style, sel))
+    return unique
+
+
+def derive_selectors(tree: LexborHTMLParser, target, expected: str | None = None) -> list[tuple[str, str]]:
+    """Verified (style, selector) pairs for `target` on `tree`, ordered by STYLES preference.
+
+    expected defaults to the target's own normalised text. Each returned selector matches exactly
+    one element on the page and that element's text equals expected.
+    """
+    expected = normalise(target.text(deep=True)) if expected is None else expected
+    found = [(s, sel) for s, sel in candidates(target) if check_parsed(sel, tree, expected, unique=True)]
+    order = {s: i for i, s in enumerate(STYLES)}
+    return sorted(found, key=lambda p: order[p[0]])   # stable: keeps the within-style order
+
+
+def selector_tokens(selector: str) -> dict[str, list]:
+    """The names a selector depends on: {"tags", "classes", "ids", "attrs": [(name, value|None)]}."""
+    return {
+        "classes": re.findall(r"\.(-?[A-Za-z_][A-Za-z0-9_-]*)", selector),
+        "ids": re.findall(r"#(-?[A-Za-z_][A-Za-z0-9_-]*)", selector),
+        "attrs": [(m[0], m[1] or None) for m in re.findall(r'\[([a-z][a-z0-9_:-]*)(?:="([^"]*)")?\]', selector)],
+        "tags": re.findall(r'(?:^|[\s>+~])([a-z][a-z0-9]*)', selector),
+    }

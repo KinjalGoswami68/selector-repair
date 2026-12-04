@@ -1,0 +1,428 @@
+{
+  "seed": 20261204,
+  "usable_rule": "at least one field whose value is a unique innermost element on >= 50 of the extracted pages",
+  "shared_domains_forced_to_train": [
+    "amazon",
+    "buy",
+    "msn",
+    "yahoo"
+  ],
+  "usable_fields": {
+    "auto/aol": [
+      "fuel_economy",
+      "model",
+      "price"
+    ],
+    "auto/autobytel": [
+      "price"
+    ],
+    "auto/automotive": [
+      "engine",
+      "fuel_economy",
+      "model"
+    ],
+    "auto/autoweb": [
+      "engine",
+      "price"
+    ],
+    "auto/carquotes": [
+      "model",
+      "price"
+    ],
+    "auto/cars": [
+      "engine",
+      "fuel_economy",
+      "model"
+    ],
+    "auto/kbb": [
+      "fuel_economy"
+    ],
+    "auto/motortrend": [
+      "engine",
+      "model"
+    ],
+    "auto/msn": [
+      "engine",
+      "model"
+    ],
+    "auto/yahoo": [
+      "engine",
+      "fuel_economy",
+      "price"
+    ],
+    "book/abebooks": [
+      "publication_date",
+      "publisher"
+    ],
+    "book/amazon": [
+      "author"
+    ],
+    "book/barnesandnoble": [
+      "author"
+    ],
+    "book/bookdepository": [
+      "author",
+      "isbn_13",
+      "publication_date",
+      "publisher",
+      "title"
+    ],
+    "book/booksamillion": [
+      "author"
+    ],
+    "book/borders": [],
+    "book/buy": [
+      "author",
+      "publisher",
+      "title"
+    ],
+    "book/christianbook": [
+      "author"
+    ],
+    "book/deepdiscount": [],
+    "book/waterstones": [
+      "author",
+      "title"
+    ],
+    "camera/amazon": [
+      "model"
+    ],
+    "camera/beachaudio": [
+      "price"
+    ],
+    "camera/buy": [
+      "manufacturer"
+    ],
+    "camera/compsource": [
+      "price"
+    ],
+    "camera/ecost": [
+      "manufacturer",
+      "price"
+    ],
+    "camera/jr": [
+      "manufacturer"
+    ],
+    "camera/newegg": [
+      "price"
+    ],
+    "camera/onsale": [
+      "price"
+    ],
+    "camera/pcnation": [
+      "price"
+    ],
+    "camera/thenerds": [
+      "price"
+    ],
+    "job/careerbuilder": [
+      "company",
+      "location",
+      "title"
+    ],
+    "job/dice": [
+      "company",
+      "date_posted"
+    ],
+    "job/hotjobs": [
+      "date_posted",
+      "location"
+    ],
+    "job/job": [],
+    "job/jobcircle": [
+      "date_posted",
+      "location",
+      "title"
+    ],
+    "job/jobtarget": [
+      "company",
+      "date_posted",
+      "location"
+    ],
+    "job/monster": [
+      "location",
+      "title"
+    ],
+    "job/nettemps": [
+      "company",
+      "location"
+    ],
+    "job/rightitjobs": [
+      "company",
+      "date_posted",
+      "location",
+      "title"
+    ],
+    "job/techcentric": [
+      "company",
+      "date_posted",
+      "location",
+      "title"
+    ],
+    "movie/allmovie": [
+      "genre",
+      "mpaa_rating"
+    ],
+    "movie/amctv": [
+      "genre",
+      "mpaa_rating",
+      "title"
+    ],
+    "movie/boxofficemojo": [
+      "director",
+      "genre",
+      "mpaa_rating",
+      "title"
+    ],
+    "movie/hollywood": [
+      "director",
+      "genre",
+      "mpaa_rating"
+    ],
+    "movie/iheartmovies": [
+      "director",
+      "mpaa_rating"
+    ],
+    "movie/imdb": [
+      "director"
+    ],
+    "movie/metacritic": [
+      "director",
+      "genre",
+      "mpaa_rating",
+      "title"
+    ],
+    "movie/msn": [
+      "director",
+      "genre",
+      "mpaa_rating",
+      "title"
+    ],
+    "movie/rottentomatoes": [
+      "director",
+      "mpaa_rating"
+    ],
+    "movie/yahoo": [
+      "director",
+      "genre",
+      "mpaa_rating",
+      "title"
+    ],
+    "nbaplayer/espn": [
+      "height",
+      "name",
+      "weight"
+    ],
+    "nbaplayer/fanhouse": [
+      "name"
+    ],
+    "nbaplayer/foxsports": [],
+    "nbaplayer/msnca": [
+      "name",
+      "team"
+    ],
+    "nbaplayer/nba": [
+      "height",
+      "name",
+      "weight"
+    ],
+    "nbaplayer/si": [
+      "name"
+    ],
+    "nbaplayer/slam": [
+      "height",
+      "name",
+      "team",
+      "weight"
+    ],
+    "nbaplayer/usatoday": [
+      "name",
+      "team"
+    ],
+    "nbaplayer/wiki": [
+      "height",
+      "weight"
+    ],
+    "nbaplayer/yahoo": [],
+    "restaurant/fodors": [
+      "cuisine",
+      "name"
+    ],
+    "restaurant/frommers": [
+      "address",
+      "cuisine",
+      "name",
+      "phone"
+    ],
+    "restaurant/gayot": [
+      "cuisine"
+    ],
+    "restaurant/opentable": [],
+    "restaurant/pickarestaurant": [
+      "name"
+    ],
+    "restaurant/restaurantica": [
+      "cuisine",
+      "phone"
+    ],
+    "restaurant/tripadvisor": [
+      "cuisine",
+      "phone"
+    ],
+    "restaurant/urbanspoon": [
+      "name",
+      "phone"
+    ],
+    "restaurant/usdiners": [
+      "cuisine",
+      "name",
+      "phone"
+    ],
+    "restaurant/zagat": [
+      "cuisine",
+      "name",
+      "phone"
+    ],
+    "university/collegeboard": [
+      "type",
+      "website"
+    ],
+    "university/collegenavigator": [
+      "name",
+      "phone",
+      "type",
+      "website"
+    ],
+    "university/collegeprowler": [
+      "phone",
+      "website"
+    ],
+    "university/collegetoolkit": [
+      "type",
+      "website"
+    ],
+    "university/ecampustours": [
+      "name",
+      "type",
+      "website"
+    ],
+    "university/embark": [
+      "name",
+      "phone",
+      "type",
+      "website"
+    ],
+    "university/matchcollege": [
+      "website"
+    ],
+    "university/princetonreview": [
+      "phone"
+    ],
+    "university/studentaid": [
+      "type"
+    ],
+    "university/usnews": [
+      "phone",
+      "type",
+      "website"
+    ]
+  },
+  "splits": {
+    "auto": {
+      "aol": "train",
+      "autobytel": "train",
+      "automotive": "train",
+      "autoweb": "val",
+      "carquotes": "test",
+      "cars": "test",
+      "kbb": "train",
+      "motortrend": "train",
+      "msn": "train",
+      "yahoo": "train"
+    },
+    "book": {
+      "abebooks": "test",
+      "amazon": "train",
+      "barnesandnoble": "train",
+      "bookdepository": "val",
+      "booksamillion": "test",
+      "borders": "train",
+      "buy": "train",
+      "christianbook": "train",
+      "deepdiscount": "train",
+      "waterstones": "train"
+    },
+    "camera": {
+      "amazon": "train",
+      "beachaudio": "train",
+      "buy": "train",
+      "compsource": "test",
+      "ecost": "train",
+      "jr": "val",
+      "newegg": "test",
+      "onsale": "train",
+      "pcnation": "train",
+      "thenerds": "train"
+    },
+    "job": {
+      "careerbuilder": "train",
+      "dice": "train",
+      "hotjobs": "val",
+      "job": "train",
+      "jobcircle": "train",
+      "jobtarget": "train",
+      "monster": "test",
+      "nettemps": "train",
+      "rightitjobs": "train",
+      "techcentric": "test"
+    },
+    "movie": {
+      "allmovie": "train",
+      "amctv": "train",
+      "boxofficemojo": "test",
+      "hollywood": "train",
+      "iheartmovies": "train",
+      "imdb": "val",
+      "metacritic": "train",
+      "msn": "train",
+      "rottentomatoes": "test",
+      "yahoo": "train"
+    },
+    "nbaplayer": {
+      "espn": "train",
+      "fanhouse": "train",
+      "foxsports": "train",
+      "msnca": "train",
+      "nba": "test",
+      "si": "train",
+      "slam": "val",
+      "usatoday": "test",
+      "wiki": "train",
+      "yahoo": "train"
+    },
+    "restaurant": {
+      "fodors": "train",
+      "frommers": "train",
+      "gayot": "val",
+      "opentable": "train",
+      "pickarestaurant": "train",
+      "restaurantica": "train",
+      "tripadvisor": "train",
+      "urbanspoon": "test",
+      "usdiners": "test",
+      "zagat": "train"
+    },
+    "university": {
+      "collegeboard": "train",
+      "collegenavigator": "train",
+      "collegeprowler": "test",
+      "collegetoolkit": "train",
+      "ecampustours": "train",
+      "embark": "test",
+      "matchcollege": "val",
+      "princetonreview": "train",
+      "studentaid": "train",
+      "usnews": "train"
+    }
+  }
+}

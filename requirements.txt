@@ -2,3 +2,4 @@ selectolax
 pytest
 requests
 python-dotenv
+truststore

@@ -39,6 +39,27 @@ def extract(selector: str, html: str) -> list[str] | None:
     return [normalise(n.text(deep=True)) for n in nodes]
 
 
+def extract_parsed(selector: str, tree: LexborHTMLParser) -> list[str] | None:
+    """Like extract, but on an already-parsed page (parsing is the slow part)."""
+    if not isinstance(selector, str) or not selector.strip():
+        return None
+    try:
+        nodes = tree.css(selector)
+    except Exception:
+        return None
+    return [normalise(n.text(deep=True)) for n in nodes]
+
+
+def check_parsed(selector: str, tree: LexborHTMLParser, expected: str, unique: bool = True) -> bool:
+    """Same rule as check, on an already-parsed page."""
+    values = extract_parsed(selector, tree)
+    if not values:
+        return False
+    if unique and len(values) != 1:
+        return False
+    return values[0] == normalise(expected)
+
+
 def check(selector: str, html: str, expected: str, unique: bool = True) -> bool:
     """True if the selector extracts `expected` from `html`.
 

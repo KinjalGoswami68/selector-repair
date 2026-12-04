@@ -1,1 +1,2 @@
 tests/fixtures/** -text
+data/rows/*.jsonl -text

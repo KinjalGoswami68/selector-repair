@@ -20,10 +20,20 @@ _BASE64 = re.compile(r"data:[\w.+/-]*;base64,[A-Za-z0-9+/=\r\n]+", re.IGNORECASE
 _WS = re.compile(r"\s+")
 
 
-def _clean(tree: LexborHTMLParser) -> None:
-    """Remove unwanted tags and comments from the tree, in place."""
+def _clean(tree: LexborHTMLParser, keep_positions: bool = False) -> None:
+    """Remove unwanted tags and comments from the tree, in place.
+
+    keep_positions=True empties script/style/svg/noscript instead of deleting them (and drops their
+    attributes), leaving e.g. <script></script>. They are elements, so deleting them would change what
+    :nth-child() means in the snippet compared with the full page. Comments are not elements.
+    """
     for node in tree.css(",".join(DROP_TAGS)):
-        node.decompose()
+        if keep_positions:
+            node.inner_html = ""
+            for key in list(node.attributes):
+                del node.attrs[key]
+        else:
+            node.decompose()
     comments = [n for n in tree.root.traverse(include_text=True) if n.tag == "-comment"]
     for node in comments:
         node.decompose()
@@ -151,6 +161,152 @@ def _default_target(tree: LexborHTMLParser, budget: int):
             break
         node = child
     return node
+
+
+def clean_tree(html: str) -> LexborHTMLParser:
+    """Parse and clean (stage 1 only). The anchor picker and window_many work on this tree."""
+    tree = LexborHTMLParser(html)
+    _clean(tree, keep_positions=True)
+    return tree
+
+
+def _chain(node) -> list:
+    """node and its ancestors up to <html>, nearest first."""
+    out = [node]
+    while node.parent is not None and not node.parent.tag.startswith("-"):
+        node = node.parent
+        out.append(node)
+    return out
+
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+def _placeholder(node) -> str:
+    """An empty stand-in for an omitted element, e.g. <div></div>. It keeps the positions of the
+    elements after it right, so :nth-child() means the same in the snippet as on the full page."""
+    return f"<{node.tag}>" if node.tag in VOID else f"<{node.tag}></{node.tag}>"
+
+
+def window_many(tree: LexborHTMLParser, anchors: list, budget_chars: int = 6000) -> tuple[str, set[int] | None]:
+    """Cut a cleaned tree down to budget around SEVERAL anchor elements (best first).
+
+    Returns (snippet, kept). kept = mem_ids of the elements copied WHOLE into the snippet, or None
+    when the whole cleaned page fit (then everything is in). A node is inside the snippet if it or
+    one of its ancestors is in kept.
+
+    The first anchor is always kept whole, like keep_selector; later anchors only if they fit.
+    Then, level by level (siblings of the anchors, then of their parents, ...), whole neighbouring
+    siblings are added in turn for each anchor, nearest first, while they fit.
+    Element siblings that are dropped but come BEFORE a kept node are written as empty placeholders
+    of the same tag, because :nth-child() counts the elements before a node. Their cost is counted.
+    """
+    cleaned = _finish(tree.html)
+    if len(cleaned) <= budget_chars:
+        return cleaned, None
+    if not anchors:
+        return _window(_default_target(tree, budget_chars), budget_chars), set()
+
+    whole: dict[int, object] = {}
+    path: dict[int, object] = {}
+    holders: dict[int, object] = {}       # omitted earlier siblings shown as placeholders
+    size = 0
+
+    def tag_cost(n) -> int:
+        return len(_open_tag(n)) + len(n.tag) + 3
+
+    def is_el(n) -> bool:
+        return not n.tag.startswith("-")
+
+    def inside_whole(n) -> bool:
+        return any(a.mem_id in whole for a in _chain(n))
+
+    def earlier_elements(n) -> list:
+        out, sib = [], n.prev
+        while sib is not None:
+            if is_el(sib):
+                out.append(sib)
+            sib = sib.prev
+        return out
+
+    chains = []
+    for rank, a in enumerate(anchors):
+        if inside_whole(a) or a.mem_id in path:     # nested in, or holding, an anchor already kept
+            continue
+        ch = _chain(a)
+        new_path = [x for x in ch[1:] if x.mem_id not in path]
+        cost = len(_finish(a.html)) + sum(tag_cost(x) for x in new_path)
+        freed = [x for x in [a] + new_path if x.mem_id in holders]
+        cost -= sum(len(_placeholder(x)) for x in freed)
+        new_holders = {}
+        for x in [a] + new_path:
+            for sib in earlier_elements(x):
+                if sib.mem_id not in whole and sib.mem_id not in path and sib.mem_id not in holders                         and sib.mem_id != a.mem_id and all(sib.mem_id != y.mem_id for y in new_path):
+                    new_holders[sib.mem_id] = sib
+        cost += sum(len(_placeholder(x)) for x in new_holders.values())
+        if rank > 0 and size + cost > budget_chars:
+            continue
+        whole[a.mem_id] = a
+        for x in new_path:
+            path[x.mem_id] = x
+        for x in freed:
+            del holders[x.mem_id]
+        holders.update(new_holders)
+        size += cost
+        chains.append(ch)
+
+    def sibling_order(node):
+        """Siblings of node, alternating left/right, nearest first."""
+        kids = list(node.parent.iter(include_text=True))
+        i = next(k for k, kid in enumerate(kids) if kid == node)
+        lo, hi = i - 1, i + 1
+        while lo >= 0 or hi < len(kids):
+            if lo >= 0:
+                yield kids[lo]
+                lo -= 1
+            if hi < len(kids):
+                yield kids[hi]
+                hi += 1
+
+    depth = max(len(c) for c in chains)
+    for level in range(depth):
+        gens = [sibling_order(c[level]) for c in chains if level < len(c) - 1]
+        stopped = [False] * len(gens)
+        while not all(stopped):
+            for g, gen in enumerate(gens):
+                if stopped[g]:
+                    continue
+                for sib in gen:
+                    if sib.mem_id in whole or sib.mem_id in path:
+                        continue
+                    piece = len(_finish(sib.html or ""))
+                    if sib.mem_id in holders:
+                        piece -= len(_placeholder(sib))
+                    if size + piece <= budget_chars:
+                        whole[sib.mem_id] = sib
+                        holders.pop(sib.mem_id, None)
+                        size += piece
+                    else:
+                        stopped[g] = True   # nearest one no longer fits: stop this anchor at this level
+                    break
+                else:
+                    stopped[g] = True
+
+    def render(n) -> str:
+        if n.mem_id in whole:
+            return _finish(n.html or "")
+        if n.mem_id in path:
+            inner = []
+            for k in n.iter(include_text=True):
+                if k.mem_id in whole or k.mem_id in path:
+                    inner.append(render(k))
+                elif k.mem_id in holders:
+                    inner.append(_placeholder(k))
+            return _open_tag(n) + "".join(inner) + f"</{n.tag}>"
+        return ""
+
+    top = chains[0][-1]
+    return render(top), set(whole)
 
 
 def prune(html: str, keep_selector: str | None = None, budget_chars: int = 6000) -> str:

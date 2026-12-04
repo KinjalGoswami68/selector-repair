@@ -37,6 +37,16 @@ class Row:
     gold_selector: str | None
     change_types: list[str] = field(default_factory=list)
     split: str = "train"
+    # M3: provenance, so every SWDE row can be rebuilt (rebuild rule in the project notes)
+    vertical: str | None = None
+    page_id: str | None = None
+    recipe: dict | None = None           # the full concrete recipe (drift.changes)
+    seed: int | None = None              # row seed the recipe's per-page parts came from
+    old_selector_style: str | None = None    # id | attribute | class | path
+    gold_style: str | None = None
+    # False only in TEST rows whose true target fell outside the snippet (scored as a failure for every
+    # method). None for gone rows, where there is no target.
+    target_in_snippet: bool | None = None
 
 
 def _text_contains(html: str, value: str | None) -> bool:
@@ -68,7 +78,10 @@ def validate(row: Row, full_html: str | None = None) -> list[str]:
         elif not row.true_value:
             errors.append("repaired_without_true_value")
         else:
-            if not check(row.gold_selector, row.html_snippet, row.true_value, unique=True):
+            if row.target_in_snippet is False:
+                if row.split != "test":
+                    errors.append("target_missing_outside_test")
+            elif not check(row.gold_selector, row.html_snippet, row.true_value, unique=True):
                 errors.append("gold_fails_snippet")
             if full_html is not None and not check(row.gold_selector, full_html, row.true_value, unique=True):
                 errors.append("gold_fails_full_page")
