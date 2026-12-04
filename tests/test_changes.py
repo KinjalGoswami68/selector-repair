@@ -1,7 +1,7 @@
 import json
 
 from conftest import page_html
-from drift.changes import apply_recipe, hashed_name, make_row_recipe, make_site_recipe, observed_case
+from drift.changes import apply_recipe, hashed_name, make_row_recipe, make_site_recipe, nth_depths, observed_case
 from drift.judge import normalise
 from drift.selectors import MARKER, looks_hashed
 
@@ -81,3 +81,19 @@ def test_recipes_are_deterministic_and_json_roundtrip(weights):
 def test_hashed_name_is_stable_and_looks_hashed():
     assert hashed_name(1, "price") == hashed_name(1, "price") != hashed_name(2, "price")
     assert looks_hashed(hashed_name(1, "price"))
+
+
+def test_insert_sibling_makes_nth_child_land_on_a_copy():
+    old = "#main > div > table > tbody > tr:nth-child(1) > td:nth-child(2)"
+    assert nth_depths(old) == [0, 1]
+    page, (case, returned) = run({"op": "insert_sibling", "depth": 1, "copy": "next"}, old=old, case="silent")
+    assert (case, returned) == ("silent", "Kodak")          # the copied Brand row now comes first
+    assert page.true_value == PRICE
+
+
+def test_new_gone_ops_remove_the_value():
+    for op in ({"op": "remove_section", "depth": 1}, {"op": "empty_field"}):
+        page, (case, returned) = run(op, case="gone")
+        assert case == "gone" and PRICE not in normalise(page.tree.root.text(deep=True))
+    _, (_, returned) = run({"op": "empty_field"}, case="gone")
+    assert returned == ""                                    # the element is still there, but empty

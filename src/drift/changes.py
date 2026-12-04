@@ -270,11 +270,11 @@ def op_swap_siblings(tree, op, ctx):
     node.decompose()
 
 
-def op_remove_field(tree, op, ctx):
-    """Remove the target's block, then remove every other small element that still shows the value.
-    Big elements (e.g. a script) holding the value are left alone; the Gate then rejects the row."""
-    nth_ancestor(_target(tree), op["depth"]).decompose()
-    value = normalise(ctx["value"])
+def _scrub(tree, value: str) -> None:
+    """Remove every other SMALL element that still shows the value (e.g. a repeated price).
+    Big elements holding it (a paragraph, a script) are left alone; the Gate then rejects the row,
+    because the owner's rule says a gone value must appear nowhere on the page."""
+    value = normalise(value)
     while True:
         holders = []
         for node in tree.root.traverse():
@@ -288,6 +288,39 @@ def op_remove_field(tree, op, ctx):
             return
         for n in small:
             n.decompose()
+
+
+def op_remove_field(tree, op, ctx):
+    """gone: delete the target element itself."""
+    _target(tree).decompose()
+    _scrub(tree, ctx["value"])
+
+
+def op_remove_section(tree, op, ctx):
+    """gone: delete a block around the target (ancestor at depth 1-3), e.g. the row with its label."""
+    node = nth_ancestor(_target(tree), op["depth"])
+    if len(normalise(node.text(deep=True))) > 600:
+        raise NotApplicable("section_too_big")
+    node.decompose()
+    _scrub(tree, ctx["value"])
+
+
+def op_empty_field(tree, op, ctx):
+    """gone: the element stays but its value is removed, so the old selector may match an EMPTY element."""
+    target = _target(tree)
+    target.inner_html = ""
+    del target.attrs[MARKER]
+    _scrub(tree, ctx["value"])
+
+
+def op_insert_sibling(tree, op, ctx):
+    """silent, works on path selectors: copy a neighbouring element (with its real, different text) in
+    front of the target's block at op['depth'], so an nth-child() step now lands on the copy."""
+    node = nth_ancestor(_target(tree), op["depth"])
+    nb = _sibling(node, op["copy"])
+    if nb is None or nb.tag != node.tag or _contains_marker(nb) or not normalise(nb.text(deep=True)):
+        raise NotApplicable("no_same_tag_neighbour")
+    node.insert_before(nb)
 
 
 def op_hash_classes(tree, op, ctx):
@@ -313,7 +346,8 @@ OPS = {
     "rename_class": op_rename_class, "rename_id": op_rename_id, "rename_attr_value": op_rename_attr_value,
     "remove_attr": op_remove_attr, "swap_tag": op_swap_tag, "insert_wrapper": op_insert_wrapper,
     "insert_decoy": op_insert_decoy, "move_token": op_move_token, "swap_siblings": op_swap_siblings,
-    "remove_field": op_remove_field, "hash_classes": op_hash_classes, "add_wrapper": op_insert_wrapper,
+    "remove_field": op_remove_field, "remove_section": op_remove_section, "empty_field": op_empty_field,
+    "insert_sibling": op_insert_sibling, "hash_classes": op_hash_classes, "add_wrapper": op_insert_wrapper,
     "reorder_blocks": op_reorder_blocks,
 }
 
@@ -417,6 +451,17 @@ def observed_case(old_selector: str, page: Redesign) -> tuple[str, str | None]:
 
 # ---------------------------------------------------------------- choosing recipes
 
+def nth_depths(old_selector: str) -> list[int]:
+    """For a pure child-step path ('a > b:nth-child(2) > c'), the target depths whose step uses
+    nth-child (0 = the last step). These are the levels where moving a sibling changes the match."""
+    if any(c in old_selector for c in (" + ", " ~ ")):
+        return []
+    steps = [x.strip() for x in old_selector.split(">")]
+    if any(" " in x for x in steps):
+        return []
+    return [d for d, step in enumerate(reversed(steps)) if ":nth-child(" in step]
+
+
 def _break_op(rng, case, old_selector, tree, target, site_seed, weights) -> dict:
     toks = selector_tokens(old_selector)
     op = _pick(rng, weights["break_ops"][case])
@@ -459,10 +504,18 @@ def _break_op(rng, case, old_selector, tree, target, site_seed, weights) -> dict
         kind, name, value = rng.choice(choices)
         return {"op": op, "kind": kind, "name": name, "value": value, "to": rng.choice(["prev", "next"]),
                 "replacement": new_name(rng, site_seed, name, weights) if kind != "attr" else None}
-    if op == "swap_siblings":
-        return {"op": op, "depth": rng.choice([0, 1, 1, 2, 3]), "with": rng.choice(["prev", "next"])}
+    if op in ("swap_siblings", "insert_sibling"):
+        depths = nth_depths(old_selector) or [0, 1, 1, 2, 3]
+        side = rng.choice(["prev", "next"])
+        if op == "swap_siblings":
+            return {"op": op, "depth": rng.choice(depths), "with": side}
+        return {"op": op, "depth": rng.choice(depths), "copy": side}
     if op == "remove_field":
-        return {"op": op, "depth": rng.choice([0, 0, 0, 1])}
+        return {"op": op}
+    if op == "remove_section":
+        return {"op": op, "depth": rng.choice([1, 1, 2, 3])}
+    if op == "empty_field":
+        return {"op": op}
     raise ValueError(op)
 
 

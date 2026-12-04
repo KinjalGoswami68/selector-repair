@@ -47,6 +47,15 @@ class Row:
     # False only in TEST rows whose true target fell outside the snippet (scored as a failure for every
     # method). None for gone rows, where there is no target.
     target_in_snippet: bool | None = None
+    # M4: episodes and the sibling check
+    episode: str | None = None           # rows of one episode share old selector, recipe and (if possible) gold
+    sibling_ids: list[str] = field(default_factory=list)   # other pages of the site the recipe was applied to
+    sibling_n: int | None = None         # how many siblings were checked
+    sibling_pass: float | None = None    # repaired: share where gold extracts that page's value;
+                                         # gone: share where the value is absent too
+
+
+GOLD_MAX_CHARS = 120
 
 
 def _text_contains(html: str, value: str | None) -> bool:
@@ -75,6 +84,8 @@ def validate(row: Row, full_html: str | None = None) -> list[str]:
             errors.append("gone_case_but_repaired")
         if not row.gold_selector:
             errors.append("repaired_without_selector")
+        elif len(row.gold_selector) > GOLD_MAX_CHARS:
+            errors.append("gold_too_long")
         elif not row.true_value:
             errors.append("repaired_without_true_value")
         else:

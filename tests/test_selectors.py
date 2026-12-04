@@ -1,7 +1,7 @@
 from selectolax.lexbor import LexborHTMLParser
 
 from drift.judge import check
-from drift.selectors import MARKER, derive_selectors, looks_hashed, selector_tokens
+from drift.selectors import MARKER, derive_selectors, looks_hashed, selector_tokens, shortest_first
 
 PAGE = """<html><body><div id="main"><div class="box">
 <span class="lbl">Price:</span><span class="price css-k3f9a2" itemprop="price" data-drift-target="1">$5.00</span>
@@ -29,10 +29,19 @@ def test_hashed_names_and_marker_are_never_used():
         assert "css-k3f9a2" not in sel and MARKER not in sel
 
 
-def test_nth_child_only_in_path_fallback():
+def test_nth_child_only_in_path_style_and_paths_start_at_an_anchor():
     tree, t = _target(PAGE)
-    sels = [sel for _, sel in derive_selectors(tree, t)]
-    assert all(":nth-child" not in s for s in sels[:-1])
+    found = derive_selectors(tree, t)
+    assert all(":nth-child" not in sel for style, sel in found if style != "path")
+    paths = [sel for style, sel in found if style == "path"]
+    assert paths[0].startswith("#main") or paths[0].startswith(".box")    # nearest id / distinctive class
+
+
+def test_shortest_first_is_the_gold_order():
+    tree, t = _target(PAGE)
+    ranked = shortest_first(derive_selectors(tree, t))
+    assert [len(sel) for _, sel in ranked] == sorted(len(sel) for _, sel in ranked)
+    assert ranked[0][1] == ".price"
 
 
 def test_looks_hashed():

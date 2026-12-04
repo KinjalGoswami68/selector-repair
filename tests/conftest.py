@@ -7,6 +7,9 @@ import pytest
 NAMES = ["Alpha Cam", "Beta Shot", "Gamma Pro", "Delta Zoom", "Echo Mini", "Fox Lens", "Golf Snap",
          "Hotel View", "India Pix", "Juliet One"]
 BRANDS = ["Canon", "Nikon", "Sony", "Kodak", "Fuji", "Pentax", "Olympus", "Leica", "Casio", "Ricoh"]
+NAMES += [f"Kilo {i}" for i in range(10, 16)]
+BRANDS += ["Sigma", "Minolta", "Polaroid", "Vivitar", "Konica", "Yashica"]
+N_PAGES = 16
 
 
 def page_html(i: int) -> str:
@@ -22,7 +25,7 @@ def page_html(i: int) -> str:
 </div><div class="footer">Copyright 2011 Shop Inc.</div></div></body></html>"""
 
 
-def write_site(root: Path, n: int = 10) -> Path:
+def write_site(root: Path, n: int = N_PAGES) -> Path:
     pages_dir = root / "camera" / f"camera-synth({n})"
     gt_dir = root / "groundtruth" / "camera"
     pages_dir.mkdir(parents=True)

@@ -1,7 +1,9 @@
 import json
 from collections import Counter
+import random
 
-from drift.build import BuildLog, build_group, load_site, rebuild_page
+from drift.build import (BuildLog, Group, OldOption, build_episode, choose_old, load_site, prepare_group,
+                         rebuild_page, score_prediction)
 from drift.judge import check
 from drift.prompt import to_completion, to_prompt
 from drift.prune import clean_tree, window_many
@@ -10,47 +12,71 @@ from drift.splits import make_splits
 from drift.swde import find_sites
 
 
-def _build(root, weights, case, split="train", budget=800, seed=1, fld="price"):
+def _episode(root, weights, case, split="train", budget=800, k=0, fld="price"):
     info = find_sites(root)[("camera", "synth")]
     pages, gt = load_site("camera", "synth", info)
     gate, log = Gate(), BuildLog()
-    rows, used = build_group("camera", "synth", fld, split, pages, gt, [case], weights, gate, log,
-                             cap=10, budget=budget, global_seed=seed)
+    group = prepare_group("camera", "synth", fld, split, pages, gt, weights, log)
+    option = choose_old(group, [], random.Random(1), weights, path_allowed=True)
+    allowed = {c: weights["break_ops"][c] for c in weights["case_mix"]}
+    rows, used = build_episode(group, k, option, [case], allowed, weights, gate, log, budget, 1, set(), 3)
     return rows, used, gate, log
 
 
-def test_rows_for_each_case_pass_the_gate_and_rebuild(synth_root, weights):
+def test_episodes_for_each_case_pass_gate_siblings_and_rebuild(synth_root, weights):
     for case in ("loud", "silent", "gone"):
-        rows, used, gate, log = _build(synth_root, weights, case)
-        assert used == case and rows, (case, gate.summary(), log.reasons, log.groups)
+        rows, used, gate, log = _episode(synth_root, weights, case)
+        assert used == case and 1 <= len(rows) <= 3, (case, gate.summary(), log.reasons, log.episodes)
+        assert len({r.episode for r in rows}) == 1 and len({r.old_selector for r in rows}) == 1
+        assert len({r.gold_selector for r in rows}) == 1                 # one gold per episode here
         for r in rows:
-            full = rebuild_page(synth_root, r)              # rebuild rule: (site, page_id, recipe) is enough
-            assert validate(r, full) == []
-            assert r.seed is not None and r.recipe["case"] == case and r.old_selector_style
+            assert validate(r, rebuild_page(synth_root, r)) == []       # rebuild rule
+            assert r.sibling_n >= 5 and r.sibling_pass >= 0.8 and r.page_id not in r.sibling_ids
+            assert r.gold_selector is None or len(r.gold_selector) <= 120
+
+
+def test_score_prediction(synth_root, weights):
+    rows, *_ = _episode(synth_root, weights, "loud")
+    r = rows[0]
+    good = score_prediction(synth_root, r, {"status": "repaired", "selector": r.gold_selector})
+    assert good["page_pass"] and good["page_unique"] and good["sibling_pass"] >= 0.8 and good["sibling_n"] == r.sibling_n
+    old = score_prediction(synth_root, r, {"status": "repaired", "selector": r.old_selector})
+    assert not old["page_pass"] and old["sibling_pass"] == 0.0          # loud: the old selector finds nothing
+    assert not score_prediction(synth_root, r, {"status": "gone", "selector": None})["page_pass"]
+    gone, *_ = _episode(synth_root, weights, "gone")
+    assert score_prediction(synth_root, gone[0], {"status": "gone", "selector": None})["page_pass"]
+    assert not score_prediction(synth_root, gone[0], {"status": "repaired", "selector": ".price"})["page_pass"]
 
 
 def test_build_is_deterministic(synth_root, weights, tmp_path):
-    a, *_ = _build(synth_root, weights, "loud")
-    b, *_ = _build(synth_root, weights, "loud")
+    a, *_ = _episode(synth_root, weights, "silent")
+    b, *_ = _episode(synth_root, weights, "silent")
     write_jsonl(a, tmp_path / "a.jsonl")
     write_jsonl(b, tmp_path / "b.jsonl")
     assert (tmp_path / "a.jsonl").read_bytes() == (tmp_path / "b.jsonl").read_bytes()
     assert list(read_jsonl(tmp_path / "a.jsonl")) == a
 
 
-def test_value_changes_and_old_selector_is_one_per_group(synth_root, weights):
-    rows, *_ = _build(synth_root, weights, "loud")
-    assert len({r.old_selector for r in rows}) == 1
-    assert any(r.true_value != r.last_known_value for r in rows)
+def test_choose_old_prefers_non_path_and_respects_path_quota(weights):
+    opts = [OldOption("path", "#main > div > span", ["0", "1"]), OldOption("class", ".price", ["0"])]
+    g = Group("camera", "synth", "price", "train", {}, {}, opts)
+    assert choose_old(g, [], random.Random(0), weights, path_allowed=True).style == "class"
+    only_path = Group("camera", "synth", "price", "train", {}, {}, opts[:1])
+    assert choose_old(only_path, [], random.Random(0), weights, path_allowed=True).style == "path"
+    assert choose_old(only_path, [], random.Random(0), weights, path_allowed=False) is None
+    assert choose_old(g, [opts[1]], random.Random(0), weights, path_allowed=True).style == "path"   # class used up
+
+
+def test_gold_longer_than_120_is_rejected(synth_root, weights):
+    rows, *_ = _episode(synth_root, weights, "loud")
+    long_gold = Row(**{**rows[0].__dict__, "gold_selector": "div " * 40 + rows[0].gold_selector})
+    assert "gold_too_long" in validate(long_gold)
 
 
 def test_target_outside_snippet_only_kept_in_test(synth_root, weights):
-    # a tiny budget forces some targets out of the snippet
-    rows, _, gate, log = _build(synth_root, weights, "loud", split="train", budget=150)
+    rows, *_ = _episode(synth_root, weights, "loud", split="train", budget=150)
     assert all(r.target_in_snippet for r in rows)
-    test_rows, _, gate, log2 = _build(synth_root, weights, "loud", split="test", budget=150)
-    if log2.recall["test"][0] < log2.recall["test"][1]:
-        assert any(r.target_in_snippet is False for r in test_rows)
+    test_rows, *_ = _episode(synth_root, weights, "loud", split="test", budget=150)
     for r in test_rows:
         if r.target_in_snippet is False:
             moved = Row(**{**r.__dict__, "split": "train"})
@@ -89,7 +115,7 @@ def test_cleaning_keeps_script_positions_for_nth_child():
 
 
 def test_prompt_hides_answer(synth_root, weights):
-    rows, *_ = _build(synth_root, weights, "loud")
+    rows = [r for k in range(4) for r in _episode(synth_root, weights, "loud", k=k)[0]]
     r = next(r for r in rows if r.true_value != r.last_known_value)
     p = to_prompt(r)
     assert r.old_selector in p and r.last_known_value in p and r.field in p

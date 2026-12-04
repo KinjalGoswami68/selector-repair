@@ -4,8 +4,10 @@ Styles, in the order we prefer them for GOLD answers:
   id        : uses an id, the element's own or a nearby ancestor's      (#price, #main span.amount)
   attribute : uses a meaningful attribute                               (span[itemprop="price"])
   class     : uses class names                                          (span.price, .box .price)
-  path      : a chain of tags from an id or from <body>                 (#main > div > span)
-              nth-child() is added only in a second variant, used when nothing else is unique.
+  path      : child steps from the nearest ancestor with an id or a DISTINCTIVE class (one on the
+              whole page), e.g. #main > div > span; nth-child() only in a second variant.
+              A path from <body> is kept as a last resort.
+Gold answers use shortest_first(): the shortest verified selector wins.
 
 Every selector returned is VERIFIED: unique and correct (judge rule) on the page it was derived from.
 Hashed-looking names (e.g. css-1x9f2k) are skipped, because they change on every deploy.
@@ -95,21 +97,52 @@ def _nth(node) -> str:
     return f":nth-child({next(i for i, k in enumerate(kids, 1) if k == node)})"
 
 
-def _path(target, with_nth: bool) -> str | None:
-    steps = []
-    node = target
-    for anc in [target] + ancestors(target):
-        if anc is not target and node_id(anc):
-            return " > ".join([f"#{node_id(anc)}"] + steps[::-1]) if steps else None
-        if anc.tag == "body":
-            return " > ".join(["body"] + steps[::-1]) if steps else None
-        steps.append(anc.tag + (_nth(anc) if with_nth else ""))
-        node = anc
+def _anchor_of(node, tree) -> str | None:
+    """'#id' if the node has a usable id, else '.cls' for a class found on exactly one element of the
+    page (a DISTINCTIVE class), else None. Such a node is a stable starting point for a path."""
+    i = node_id(node)
+    if i:
+        return f"#{i}"
+    if tree is not None:
+        for c in classes(node):
+            if len(tree.css(f".{c}")) == 1:
+                return f".{c}"
     return None
 
 
-def candidates(target) -> list[tuple[str, str]]:
-    """Unverified (style, selector) candidates for target, most preferred first within each style."""
+def _paths(target, tree, max_anchors: int = 2) -> list[str]:
+    """Child-step paths ('>') from the nearest anchored ancestors (id or distinctive class), each
+    without and with nth-child, then a last-resort path from <body>."""
+    out: list[str] = []
+
+    def add(anchor: str, plain: list[str], nth: list[str]) -> None:
+        for steps in (plain, nth):
+            p = " > ".join([anchor] + steps[::-1])
+            if p not in out:
+                out.append(p)
+
+    chain = [target] + ancestors(target)
+    plain, nth, found = [], [], 0
+    for node in chain:
+        if node.tag in ("body", "html"):
+            break
+        if node is not target:
+            anchor = _anchor_of(node, tree)
+            if anchor:
+                add(anchor, plain, nth)
+                found += 1
+                if found >= max_anchors:
+                    break
+        plain.append(node.tag)
+        nth.append(node.tag + _nth(node))
+    below_body = [n for n in chain if n.tag not in ("body", "html")]
+    add("body", [n.tag for n in below_body], [n.tag + _nth(n) for n in below_body])
+    return out
+
+
+def candidates(target, tree=None) -> list[tuple[str, str]]:
+    """Unverified (style, selector) candidates for target, most preferred first within each style.
+    tree (the page) is needed to recognise distinctive classes for path anchors."""
     tag = target.tag
     out: list[tuple[str, str]] = []
     own_id, own_cls, own_attrs = node_id(target), classes(target), attrs(target)
@@ -144,10 +177,8 @@ def candidates(target) -> list[tuple[str, str]]:
             out.append(("class", f".{ac} {tag}"))
             out.append(("class", f".{ac} > {tag}"))
 
-    for with_nth in (False, True):
-        p = _path(target, with_nth)
-        if p:
-            out.append(("path", p))
+    for p in _paths(target, tree):
+        out.append(("path", p))
     seen, unique = set(), []
     for style, sel in out:
         if sel not in seen and tag not in _BLOCKED_TAGS:
@@ -163,9 +194,15 @@ def derive_selectors(tree: LexborHTMLParser, target, expected: str | None = None
     one element on the page and that element's text equals expected.
     """
     expected = normalise(target.text(deep=True)) if expected is None else expected
-    found = [(s, sel) for s, sel in candidates(target) if check_parsed(sel, tree, expected, unique=True)]
+    found = [(s, sel) for s, sel in candidates(target, tree) if check_parsed(sel, tree, expected, unique=True)]
     order = {s: i for i, s in enumerate(STYLES)}
     return sorted(found, key=lambda p: order[p[0]])   # stable: keeps the within-style order
+
+
+def shortest_first(pairs: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Gold ordering (owner, M4): shortest selector first; ties broken by style preference."""
+    order = {s: i for i, s in enumerate(STYLES)}
+    return sorted(pairs, key=lambda p: (len(p[1]), order[p[0]], p[1]))
 
 
 def selector_tokens(selector: str) -> dict[str, list]:

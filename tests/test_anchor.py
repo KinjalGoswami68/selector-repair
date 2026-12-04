@@ -50,21 +50,28 @@ def test_builder_never_feeds_the_answer_to_the_picker(synth_root, weights, monke
         return real(*args, **kwargs)
 
     monkeypatch.setattr(build, "pick_anchor", spy)
+    import random
     info = find_sites(synth_root)[("camera", "synth")]
     pages, gt = build.load_site("camera", "synth", info)
     gate, log = build.Gate(), build.BuildLog()
-    rows, _ = build.build_group("camera", "synth", "price", "train", pages, gt, ["loud"], weights, gate, log,
-                                cap=10, budget=600, global_seed=1)
+    group = build.prepare_group("camera", "synth", "price", "train", pages, gt, weights, log)
+    rows = []
+    for k in range(4):                     # several episodes, so some rows have a changed value
+        option = build.choose_old(group, [], random.Random(k), weights, path_allowed=True)
+        got, _ = build.build_episode(group, k, option, ["loud"], {"loud": weights["break_ops"]["loud"]}, weights,
+                                     gate, log, 600, 1, set(), 3)
+        rows += got
     assert rows and len(calls) >= len(rows)
     by_page = {r.page_id: r for r in rows}
     for args, kwargs in calls:
         assert not kwargs and len(args) == 4
         html, field, old_sel, lkv = args
         assert MARKER not in html
-        assert field == "price" and old_sel == rows[0].old_selector
+        assert field == "price" and old_sel in {r.old_selector for r in rows}
     for r in rows:
-        # prices differ on every page, so the last known value identifies this row's own call
-        mine = [args for args, _ in calls if args[3] == r.last_known_value]
+        # prices differ on every page, so last known value + episode's old selector identify this row's call
+        mine = [args for args, _ in calls if args[3] == r.last_known_value and args[2] == r.old_selector
+                and args[0] == build.apply_recipe(pages[r.page_id], r.last_known_value, r.recipe).html]
         assert len(mine) == 1
         if r.true_value != r.last_known_value:
             assert r.true_value not in mine[0][1:]
