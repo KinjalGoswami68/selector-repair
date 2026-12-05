@@ -53,6 +53,10 @@ class Row:
     sibling_n: int | None = None         # how many siblings were checked
     sibling_pass: float | None = None    # repaired: share where gold extracts that page's value;
                                          # gone: share where the value is absent too
+    # M5: real redesigns from the Wayback Machine, so anyone can refetch both snapshots
+    url: str | None = None
+    old_timestamp: str | None = None     # Wayback timestamp YYYYMMDDhhmmss of the old snapshot
+    new_timestamp: str | None = None
 
 
 GOLD_MAX_CHARS = 120

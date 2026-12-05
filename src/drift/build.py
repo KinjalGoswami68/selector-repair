@@ -47,11 +47,13 @@ class BuildLog:
     episodes: Counter = field(default_factory=Counter)   # episode outcomes
     recall: dict = field(default_factory=dict)           # split -> [target in snippet, non-gone rows that reached the snippet]
     sibling_pass: list = field(default_factory=list)     # per accepted episode
+    recall_detail: list = field(default_factory=list)    # (split, old style, case, inside), for diagnosis only
 
-    def note_recall(self, split: str, inside: bool) -> None:
+    def note_recall(self, split: str, inside: bool, style: str = "", case: str = "") -> None:
         r = self.recall.setdefault(split, [0, 0])
         r[0] += inside
         r[1] += 1
+        self.recall_detail.append((split, style, case, bool(inside)))
 
 
 def load_site(vertical: str, site: str, info: dict, max_pages: int = 150) -> tuple[dict, dict]:
@@ -282,7 +284,7 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
         inside = None
         if case != "gone":
             inside = target_in_snippet(page.html, page.target, anchors.tree, kept)
-            log.note_recall(split, inside)
+            log.note_recall(split, inside, option.style, case)
             if not inside and split != "test":
                 log.reasons["target_not_in_snippet_excluded"] += 1
                 continue

@@ -138,3 +138,38 @@ def test_make_splits_rules():
         assert c == {"train": 7, "val": 1, "test": 2}
         assert out["splits"][v][f"{v}0"] == "train"           # not usable -> never val/test
         assert out["splits"][v]["shared"] == "train"          # domain in two verticals -> train
+
+
+def test_op_cap_never_blocks_every_op_of_a_case(weights):
+    """Regression (batch_002): equal counts used to block all gone ops, starving the gone case."""
+    import sys
+    from collections import Counter, defaultdict
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from build_rows import allowed_ops
+    op = defaultdict(Counter)
+    op["gone"].update({"remove_field": 3, "remove_section": 3, "empty_field": 3})
+    assert set(allowed_ops(weights, op, Counter(gone=9), 3)["gone"]) == {"remove_field", "remove_section", "empty_field"}
+    op["gone"]["remove_field"] = 6
+    assert "remove_field" not in allowed_ops(weights, op, Counter(gone=12), 3)["gone"]
+    for c in weights["break_ops"]:
+        assert allowed_ops(weights, defaultdict(Counter), Counter(), 3)[c]      # never empty
+
+
+def test_path_quota_uses_rows_built_not_target():
+    """Regression (swde_v1): the path cap was checked against --total, so a short build ended at 52.65% path."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from build_rows import path_allowed
+    assert not path_allowed(0, 0, 3, 0.45)                 # first episode: 3/3 would be 100% path
+    assert path_allowed(42, 100, 3, 0.45)                  # 45/103 = 43.7%
+    assert not path_allowed(45, 100, 3, 0.45)              # 48/103 = 46.6%
+    assert not path_allowed(716, 1357, 3, 0.45)            # the swde_v1 situation is now refused
+    # simulate a build that stops early: share never passes the cap
+    path, built = 0, 0
+    for _ in range(400):
+        use_path = path_allowed(path, built, 3, 0.45)
+        path += 3 * use_path
+        built += 3
+        assert path / built <= 0.45
