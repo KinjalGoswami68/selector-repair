@@ -33,7 +33,7 @@ from .changes import (NotApplicable, Redesign, _follow, _index_path, _pick, appl
 from .judge import check, check_parsed, normalise
 from .prune import _clean, window_many
 from .schema import GOLD_MAX_CHARS, Gate, Row
-from .selectors import MARKER, derive_selectors, shortest_first
+from .selectors import MARKER, allow_hashed, derive_selectors, selector_has_hashed, shortest_first
 from .swde import load_groundtruth, read_page
 
 REF_PAGES = 6    # a site recipe must work on most of this many pages before it is used
@@ -110,7 +110,7 @@ class Group:
 
 
 def prepare_group(vertical: str, site: str, fld: str, split: str, pages: dict, gt: dict, weights: dict,
-                  log: BuildLog) -> Group | None:
+                  log: BuildLog, old_hashed_ok: bool = False) -> Group | None:
     """All old-selector options for a group: candidates from the first page with a unique target,
     kept if unique and correct on >= old_selector_min_coverage of the single-value pages."""
     values = single_values(gt, fld, pages)
@@ -126,7 +126,12 @@ def prepare_group(vertical: str, site: str, fld: str, split: str, pages: dict, g
         return None
     need = weights["old_selector_min_coverage"] * len(trees)
     options = []
-    for style, sel in derive_selectors(trees[ref], ref_target, values[ref]):
+    if old_hashed_ok:          # owner rule A: OLD selectors may use hashed names (used for Wayback pages)
+        with allow_hashed():
+            derived = derive_selectors(trees[ref], ref_target, values[ref])
+    else:
+        derived = derive_selectors(trees[ref], ref_target, values[ref])
+    for style, sel in derived:
         ok = [p for p in trees if check_parsed(sel, trees[p], values[p], unique=True)]
         if len(ok) >= need:
             options.append(OldOption(style, sel, ok))
@@ -235,7 +240,11 @@ class _Cand:
 
 def build_episode(group: Group, k: int, option: OldOption, case_order: list[str], allowed_ops: dict,
                   weights: dict, gate: Gate, log: BuildLog, budget: int, global_seed: int,
-                  used_pages: set, max_rows: int) -> tuple[list[Row], str | None]:
+                  used_pages: set, max_rows: int, source: str = "swde-synthetic", id_prefix: str = "swde",
+                  lang: str = "en", extra: dict | None = None) -> tuple[list[Row], str | None]:
+    """One episode -> rows. source / id_prefix / lang / extra (page id -> extra Row fields) let the same
+    engine run on cached Wayback pages (source "wayback_synth"); the defaults are the SWDE build.
+    weights["sibling"]["min"] = 0 keeps rows that have fewer siblings (sibling_n records how many)."""
     v, s, fld, split = group.vertical, group.site, group.field, group.split
     pages, values, sel = group.pages, group.values, option.selector
     ep_seed = stable_seed(global_seed, v, s, fld, "episode", k)
@@ -299,14 +308,14 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
     if len(sib_ids) < sib_cfg["min"]:
         log.episodes["too_few_siblings"] += 1
         return [], None
-    siblings = rebuild_siblings(pages, values, cands[0].recipe, sib_ids)
+    siblings = rebuild_siblings(pages, values, cands[0].recipe, sib_ids) if sib_ids else []
 
     golds: dict[str, tuple[str | None, str | None]] = {}
     fracs: dict[str, float] = {}
     if case == "gone":
         absent = [values[p] not in normalise(sg.tree.root.text(deep=True)) for p, sg in zip(sib_ids, siblings)]
-        frac = sum(absent) / len(absent)
-        if frac < sib_cfg["min_pass"]:
+        frac = sum(absent) / len(absent) if absent else None
+        if frac is not None and frac < sib_cfg["min_pass"]:
             log.episodes["siblings_still_show_gone_value"] += 1
             return [], None
         golds = {c.pid: (None, None) for c in cands}
@@ -316,12 +325,12 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
             for style, g in derive_selectors(c.page.tree, c.page.target, c.page.true_value):
                 pool.setdefault(g, style)
         ranked = shortest_first([(st, g) for g, st in pool.items()])
-        short = [(st, g) for st, g in ranked if len(g) <= GOLD_MAX_CHARS]
+        short = [(st, g) for st, g in ranked if len(g) <= GOLD_MAX_CHARS and not selector_has_hashed(g)]
         if not short:
-            log.episodes["gold_too_long" if ranked else "no_unique_selector_on_new_page"] += 1
+            log.episodes["no_unhashed_gold_within_120" if ranked else "no_unique_selector_on_new_page"] += 1
             return [], None
-        fracs = {g: gold_sibling_fraction(g, siblings) for _, g in short}
-        passing = [(st, g) for st, g in short if fracs[g] >= sib_cfg["min_pass"]]
+        fracs = {g: gold_sibling_fraction(g, siblings) if siblings else None for _, g in short}
+        passing = [(st, g) for st, g in short if fracs[g] is None or fracs[g] >= sib_cfg["min_pass"]]
         if not passing:
             log.episodes["no_gold_passes_siblings"] += 1
             return [], None
@@ -337,7 +346,7 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
                 golds[c.pid] = episode_gold
             else:   # no single gold fits every row: each row takes its own shortest passing gold
                 golds[c.pid] = next(((st, g) for st, g in passing if fits(c, g)), passing[0])
-        frac = statistics.mean(fracs[golds[c.pid][1]] for c in cands)
+        frac = statistics.mean(fracs[golds[c.pid][1]] for c in cands) if siblings else None
 
     rows = []
     for c in cands:
@@ -346,21 +355,24 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
         if c.recipe.get("value_change"):
             change_types.append("value_change")
         row = Row(
-            id=f"swde-{v}-{s}-{fld}-e{k}-{c.pid}", source="swde-synthetic", site=s, lang="en", field=fld,
+            id=f"{id_prefix}-{v}-{s}-{fld}-e{k}-{c.pid}", source=source, site=s, lang=lang, field=fld,
             old_selector=sel, case_type=case, returned_value=c.returned if case != "loud" else None,
             last_known_value=c.value, true_value=c.page.true_value, html_snippet=c.snippet,
             gold_status="gone" if case == "gone" else "repaired", gold_selector=gold,
             change_types=change_types, split=split, vertical=v, page_id=c.pid, recipe=c.recipe, seed=c.seed,
             old_selector_style=option.style, gold_style=gold_style, target_in_snippet=c.inside,
             episode=f"{v}/{s}/{fld}/e{k}", sibling_ids=sib_ids, sibling_n=len(sib_ids),
-            sibling_pass=round(fracs[gold], 4) if gold else round(frac, 4),
+            sibling_pass=(round(fracs[gold], 4) if gold and fracs[gold] is not None
+                          else round(frac, 4) if frac is not None else None),
+            **((extra or {}).get(c.pid, {})),
         )
         if gate.admit(row, c.page.html):
             rows.append(row)
             used_pages.add(c.pid)
     if rows:
         log.episodes["built"] += 1
-        log.sibling_pass.append(frac)
+        if frac is not None:
+            log.sibling_pass.append(frac)
     else:
         log.episodes["all_rows_rejected_by_gate"] += 1
     return rows, case

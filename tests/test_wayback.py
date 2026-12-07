@@ -112,3 +112,58 @@ def test_cdx_failure_is_not_empty(tmp_path, monkeypatch):
     assert wb.cdx(url="x.com/") is None
     ok = _client(tmp_path, [FakeResponse(200, b"[]\n")])
     assert ok.cdx(url="y.com/") == []
+
+
+# ---- owner rules B and C (7 Dec 2026)
+from drift.wayback import find_target  # noqa: E402
+
+
+def test_number_in_related_carousel_is_skipped():
+    html = ('<body><h1>Pasta</h1><div id="gz-related-swiper"><div><ul><li>Easy</li><li>4.5</li></ul></div></div>'
+            '</body>')
+    assert find_target(LexborHTMLParser(html), "ratingValue", "4.5") == (None, "in_repeated_block")
+
+
+def test_number_in_repeated_cards_or_footer_is_skipped():
+    cards = "".join(f'<div class="item"><b>{v}</b></div>' for v in ("3.9", "4.5", "4.1"))
+    assert find_target(LexborHTMLParser(f"<body><main>{cards}</main></body>"), "ratingValue", "4.5")[1] == "in_repeated_block"
+    foot = '<body><main><p>Hi</p></main><footer><span>Rated 4.5</span></footer></body>'
+    assert find_target(LexborHTMLParser(foot), "ratingValue", "4.5")[1] == "in_nav_header_footer_aside"
+
+
+def test_number_with_itemprop_wins_even_if_repeated_elsewhere():
+    html = ('<body><div class="related"><span>4.5</span></div><div><span itemprop="ratingValue">4.5</span>'
+            '</div></body>')
+    node, rule = find_target(LexborHTMLParser(html), "ratingValue", "4.5")
+    assert rule == "itemprop" and node.attributes["itemprop"] == "ratingValue"
+
+
+def test_number_unique_in_main_content_is_kept():
+    html = '<body><main><div class="rating"><strong>4.50</strong></div></main></body>'
+    node, rule = find_target(LexborHTMLParser(html), "ratingValue", "4.5")
+    assert rule == "unique" and node.tag == "strong"
+
+
+def test_name_rule_h1():
+    html = ('<body><nav><a>Paneer Tikka</a></nav><h1><span>Paneer Tikka</span></h1>'
+            '<p class="crumb">Paneer Tikka</p></body>')
+    node, rule = find_target(LexborHTMLParser(html), "name", "Paneer Tikka")
+    assert rule == "h1" and node.tag == "span"
+    two = "<body><h1>Same</h1><h1>Same</h1></body>"
+    assert find_target(LexborHTMLParser(two), "name", "Same") == (None, "not_unique_h1_count_2plus")
+    assert find_target(LexborHTMLParser("<body><p>A b</p><div>A b</div></body>"), "author", "A b") == (None, "not_unique")
+
+
+def test_offline_mode_never_requests(tmp_path):
+    wb = _client(tmp_path, [FakeResponse(200, b"<html>x</html>")])
+    wb.get("https://x/cached")
+    off = Wayback(tmp_path / "cache", min_interval=0.0, offline=True)
+    off.session = FakeSession([])                       # any request would pop from an empty list
+    assert off.get("https://x/cached")[0] == 200
+    assert off.get("https://x/missing") == (-3, {}, b"") and off.requests == 0 and off.offline_misses == 1
+
+
+def test_probe_uses_one_try(tmp_path, monkeypatch):
+    monkeypatch.setattr("drift.wayback.time.sleep", lambda s: None)
+    wb = _client(tmp_path, [FakeResponse(504)] * 6)
+    assert wb.cdx(url="z.com/", retries=1) is None and wb.requests == 1

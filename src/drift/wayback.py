@@ -38,7 +38,7 @@ class CacheFull(Exception):
 
 class Wayback:
     def __init__(self, cache_dir: str | Path, min_interval: float = 1.0, max_cache_bytes: float = 500e6,
-                 max_retries: int = 6):
+                 max_retries: int = 6, offline: bool = False):
         import requests
         use_system_certificates()
         self.session = requests.Session()
@@ -50,6 +50,9 @@ class Wayback:
         self.requests = 0          # real network requests made by this object
         self.cache_hits = 0
         self.backoffs = 0
+        self.offline = offline     # cache only: a miss returns status -3 and makes NO request
+        self.offline_misses = 0
+        self.on_request = None     # optional callback after each real request (progress log)
         self._last = 0.0
 
     # ---- one HTTP GET, cached
@@ -57,23 +60,29 @@ class Wayback:
         key = hashlib.sha1(url.encode("utf-8")).hexdigest()
         return self.cache_dir / key[:2] / f"{key}.gz"
 
-    def get(self, url: str) -> tuple[int, dict, bytes]:
-        """(status, selected headers, body). From the cache if present, else one rate-limited request."""
+    def get(self, url: str, retries: int | None = None) -> tuple[int, dict, bytes]:
+        """(status, selected headers, body). From the cache if present, else one rate-limited request.
+        retries: attempts for this call (default max_retries); a probe uses 1 so a failure costs one try."""
         path = self._path(url)
         if path.exists():
             self.cache_hits += 1
             with gzip.open(path, "rb") as f:
                 meta = json.loads(f.readline())
                 return meta["status"], meta["headers"], f.read()
+        if self.offline:
+            self.offline_misses += 1
+            return -3, {}, b""
         if self.cache_bytes > self.max_cache_bytes:
             raise CacheFull(f"cache is {self.cache_bytes / 1e6:.0f} MB")
         delay = 5.0
-        for attempt in range(self.max_retries):
+        for attempt in range(self.max_retries if retries is None else retries):
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
             self._last = time.monotonic()
             self.requests += 1
+            if self.on_request:
+                self.on_request(self)
             try:
                 r = self.session.get(url, timeout=90, allow_redirects=False)
             except Exception:                     # connection reset, timeout: back off and retry
@@ -109,12 +118,12 @@ class Wayback:
         return -2, {}, b"", url
 
     # ---- CDX listing
-    def cdx(self, **params) -> list[dict] | None:
+    def cdx(self, retries: int | None = None, **params) -> list[dict] | None:
         """Rows of the CDX API as dicts, or None if the CDX server failed (e.g. 504 on a heavy query).
         None and [] are different on purpose: a failure must never be counted as "no captures".
         Example params: url, matchType, from, to, filter, collapse, limit, fl."""
         params = {"output": "json", **params}
-        status, _, body = self.get(CDX + "?" + urlencode(params, doseq=True))
+        status, _, body = self.get(CDX + "?" + urlencode(params, doseq=True), retries=retries)
         if status != 200:
             return None
         if not body.strip():
@@ -281,11 +290,11 @@ def _matches(fieldname: str, text: str, value: str) -> bool:
     return text == normalise(value)
 
 
-def locate(tree: LexborHTMLParser, fieldname: str, value: str):
-    """The unique INNERMOST element in <body> whose text matches value, or None (0 or 2+ matches)."""
+def _innermost_matches(tree: LexborHTMLParser, fieldname: str, value: str) -> list:
+    """Every INNERMOST element in <body> whose text matches value (no child element matches too)."""
     body = tree.body
     if body is None:
-        return None
+        return []
     found = []
     for node in body.traverse():
         if node.tag.startswith("-") or node.tag in _SKIP:
@@ -297,4 +306,83 @@ def locate(tree: LexborHTMLParser, fieldname: str, value: str):
         if any(_matches(fieldname, normalise(c.text(deep=True)), value) for c in kids):
             continue                          # an inner element matches too: that one is the innermost
         found.append(node)
-    return found[0] if len(found) == 1 else None
+    return found
+
+
+def _chain(node) -> list:
+    """The node and its ancestors up to (not including) <body>."""
+    out = []
+    while node is not None and node.tag not in ("body", "html") and not node.tag.startswith("-"):
+        out.append(node)
+        node = node.parent
+    return out
+
+
+LANDMARKS = {"nav", "header", "footer", "aside"}
+# Names of containers that hold OTHER items (carousels, related / recommended lists). Our guess.
+REPEAT_WORDS = re.compile(r"carousel|swiper|slider|slick|related|recommend|similar|trending|popular|"
+                          r"more-from|you-may|teasers|cards|tiles", re.I)
+
+
+def _repeated(node) -> bool:
+    """3+ siblings with the same tag and the same class attribute: one item of a list of items."""
+    parent = node.parent
+    if parent is None:
+        return False
+    cls = node.attributes.get("class") or ""
+    if not cls and node.tag not in ("li", "article"):
+        return False
+    same = sum(1 for k in parent.iter() if k.tag == node.tag and (k.attributes.get("class") or "") == cls)
+    return same >= 3
+
+
+def excluded_place(node) -> str | None:
+    """Why a NUMBER found here may belong to something else (rule B), or None if the place is fine."""
+    for a in _chain(node):
+        if a.tag in LANDMARKS:
+            return "in_nav_header_footer_aside"
+        label = f'{a.attributes.get("id") or ""} {a.attributes.get("class") or ""}'
+        if REPEAT_WORDS.search(label) or _repeated(a):
+            return "in_repeated_block"
+    return None
+
+
+def _in_h1(node) -> bool:
+    return any(a.tag == "h1" for a in _chain(node))
+
+
+def find_target(tree: LexborHTMLParser, fieldname: str, value: str):
+    """(element, label_rule) or (None, skip_reason). Owner rules (7 Dec 2026):
+    numbers (price, ratingValue): B1 'itemprop' = exactly one element carrying itemprop=<field> whose own
+        text matches; else B2 'unique' = the unique innermost match, and not inside a repeated block,
+        nav, header, footer or aside.
+    name, headline: 'unique' match, else 'h1' = exactly one of the matches is, or is inside, an h1.
+    other fields: 'unique' only."""
+    if fieldname in NUMERIC:
+        own = [n for n in tree.css(f'[itemprop="{fieldname}"]')
+               if n.tag not in _SKIP and _matches(fieldname, normalise(n.text(deep=True)), value)]
+        if len(own) == 1:
+            return own[0], "itemprop"
+        found = _innermost_matches(tree, fieldname, value)
+        if not found:
+            return None, "no_match"
+        if len(found) > 1:
+            return None, "not_unique"
+        why = excluded_place(found[0])
+        return (None, why) if why else (found[0], "unique")
+    found = _innermost_matches(tree, fieldname, value)
+    if not found:
+        return None, "no_match"
+    if len(found) == 1:
+        return found[0], "unique"
+    if fieldname in ("name", "headline"):
+        in_h1 = [n for n in found if _in_h1(n)]
+        if len(in_h1) == 1:
+            return in_h1[0], "h1"
+        return None, "not_unique_h1_count_" + ("0" if not in_h1 else "2plus")
+    return None, "not_unique"
+
+
+def locate(tree: LexborHTMLParser, fieldname: str, value: str):
+    """The target element under the label rules, or None (see find_target for the reason)."""
+    return find_target(tree, fieldname, value)[0]

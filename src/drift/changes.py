@@ -324,9 +324,12 @@ def op_insert_sibling(tree, op, ctx):
 
 
 def op_hash_classes(tree, op, ctx):
+    # Match class tokens directly instead of building a CSS selector: modern pages have classes that are
+    # not valid CSS identifiers (md:flex, 1col, w-1/2), which made tree.css() raise. Same result otherwise.
     for old, new in sorted(op["map"].items()):
-        for n in tree.css(f".{old}"):
-            _replace_class(n, old, new)
+        for n in tree.css("[class]"):
+            if old in (n.attributes.get("class") or "").split():
+                _replace_class(n, old, new)
 
 
 def op_reorder_blocks(tree, op, ctx):

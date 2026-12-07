@@ -3,6 +3,7 @@
   "old_years": ["2018", "2021"],
   "new_years": ["2024", "2026"],
   "min_days_apart": 730,
+  "_note_run2": "Domains with added=run2: 15 new candidate TEST domains (owner, 7 Dec 2026) replacing the pilot's failed listings. URL patterns are OUR GUESS; each is probed with ONE listing query and skipped at once if it fails or finds nothing.",
   "domains": [
     {"domain": "allrecipes.com", "category": "recipes", "lang": "en", "role": "modern_train", "prefix": "allrecipes.com/recipe/", "detail_regex": "allrecipes\\.com/recipe/\\d+/[\\w-]+/?$"},
     {"domain": "bbcgoodfood.com", "category": "recipes", "lang": "en", "role": "real_test", "prefix": "bbcgoodfood.com/recipes/", "detail_regex": "bbcgoodfood\\.com/recipes/[a-z0-9-]+$"},
@@ -34,6 +35,21 @@
     {"domain": "cookpad.com", "category": "recipes", "lang": "ja", "role": "real_test", "prefix": "cookpad.com/recipe/", "detail_regex": "cookpad\\.com/recipe/\\d+$"},
     {"domain": "tudogostoso.com.br", "category": "recipes", "lang": "pt", "role": "modern_train", "prefix": "tudogostoso.com.br/receita/", "detail_regex": "/receita/\\d+-[\\w-]+\\.html$"},
     {"domain": "ricette.giallozafferano.it", "category": "recipes", "lang": "it", "role": "real_test", "prefix": "ricette.giallozafferano.it/", "detail_regex": "ricette\\.giallozafferano\\.it/[\\w-]+\\.html$"},
-    {"domain": "povarenok.ru", "category": "recipes", "lang": "ru", "role": "modern_train", "prefix": "povarenok.ru/recipes/show/", "detail_regex": "/recipes/show/\\d+/?$"}
+    {"domain": "povarenok.ru", "category": "recipes", "lang": "ru", "role": "modern_train", "prefix": "povarenok.ru/recipes/show/", "detail_regex": "/recipes/show/\\d+/?$"},
+    {"domain": "khabar.ndtv.com", "category": "news", "lang": "hi", "role": "real_test", "prefix": "khabar.ndtv.com/news/india/", "detail_regex": "/news/india/[\\w-]+-\\d+/?$", "added": "run2"},
+    {"domain": "livehindustan.com", "category": "news", "lang": "hi", "role": "real_test", "prefix": "livehindustan.com/national/story-", "detail_regex": "/national/story-[\\w-]+-\\d+\\.html$", "added": "run2"},
+    {"domain": "bhaskar.com", "category": "news", "lang": "hi", "role": "real_test", "prefix": "bhaskar.com/national/news/", "detail_regex": "/national/news/[\\w-]+-\\d+\\.html$", "added": "run2"},
+    {"domain": "hindi.oneindia.com", "category": "news", "lang": "hi", "role": "real_test", "prefix": "hindi.oneindia.com/news/india/", "detail_regex": "/news/india/[\\w-]+-\\d+\\.html$", "added": "run2"},
+    {"domain": "spiegel.de", "category": "news", "lang": "de", "role": "real_test", "prefix": "spiegel.de/politik/ausland/", "detail_regex": "/politik/ausland/[\\w-]+-a-[\\w-]+(\\.html)?$", "added": "run2"},
+    {"domain": "elpais.com", "category": "news", "lang": "es", "role": "real_test", "prefix": "elpais.com/internacional/20", "detail_regex": "/internacional/20\\d\\d/\\d\\d/\\d\\d/[\\w-]+\\.html$", "added": "run2"},
+    {"domain": "cuisineaz.com", "category": "recipes", "lang": "fr", "role": "real_test", "prefix": "cuisineaz.com/recettes/", "detail_regex": "/recettes/[\\w-]+-\\d+\\.aspx$", "added": "run2"},
+    {"domain": "tasteofhome.com", "category": "recipes", "lang": "en", "role": "real_test", "prefix": "tasteofhome.com/recipes/", "detail_regex": "tasteofhome\\.com/recipes/[a-z0-9-]+/?$", "added": "run2"},
+    {"domain": "food52.com", "category": "recipes", "lang": "en", "role": "real_test", "prefix": "food52.com/recipes/", "detail_regex": "/recipes/\\d+-[\\w-]+$", "added": "run2"},
+    {"domain": "bonappetit.com", "category": "recipes", "lang": "en", "role": "real_test", "prefix": "bonappetit.com/recipe/", "detail_regex": "/recipe/[a-z0-9-]+$", "added": "run2"},
+    {"domain": "bbc.co.uk", "category": "recipes", "lang": "en", "role": "real_test", "prefix": "bbc.co.uk/food/recipes/", "detail_regex": "/food/recipes/[a-z0-9_]+$", "added": "run2"},
+    {"domain": "thriftbooks.com", "category": "books", "lang": "en", "role": "real_test", "prefix": "thriftbooks.com/w/", "detail_regex": "/w/[\\w-]+/\\d+/?$", "added": "run2"},
+    {"domain": "rei.com", "category": "products", "lang": "en", "role": "real_test", "prefix": "rei.com/product/", "detail_regex": "/product/\\d+/[\\w-]+$", "added": "run2"},
+    {"domain": "kurashiru.com", "category": "recipes", "lang": "ja", "role": "real_test", "prefix": "kurashiru.com/recipes/", "detail_regex": "/recipes/[0-9a-f-]{36}$", "added": "run2"},
+    {"domain": "corriere.it", "category": "news", "lang": "it", "role": "real_test", "prefix": "corriere.it/esteri/", "detail_regex": "/esteri/\\d\\d_\\w+_\\d\\d/[\\w-]+\\.shtml$", "added": "run2"}
   ]
 }

@@ -23,7 +23,7 @@ SPLITS = ("train", "val", "test")
 @dataclass
 class Row:
     id: str
-    source: str              # "swde-synthetic" or "wayback"
+    source: str              # "swde-synthetic", "wayback" (real redesign) or "wayback_synth"
     site: str                # website domain; the train/test split is done on this
     lang: str                # language code, e.g. "en", "hi"
     field: str               # e.g. "price", "title"
@@ -57,6 +57,10 @@ class Row:
     url: str | None = None
     old_timestamp: str | None = None     # Wayback timestamp YYYYMMDDhhmmss of the old snapshot
     new_timestamp: str | None = None
+    # M5 run 2: how the target was found from structured data (wayback rows): "unique" (the only matching
+    # element), "h1" (several matches, exactly one is or is inside the h1), "itemprop" (number with its own
+    # itemprop). If old and new pages used different rules: "h1" wins, then "itemprop".
+    label_rule: str | None = None
 
 
 GOLD_MAX_CHARS = 120
