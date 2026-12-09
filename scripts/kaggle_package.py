@@ -3,7 +3,7 @@ r"""Build the PRIVATE Kaggle dataset folder for the untuned-Qwen baseline (does 
     .venv\Scripts\python scripts\kaggle_package.py --user <your-kaggle-username>
 
 Writes data/kaggle/dataset/ (gitignored):
-  prompts_test_real_v1.jsonl, prompts_test_swde_v1.jsonl : {"id", "prompt"} built with drift.prompt.to_prompt,
+  prompts_<set>.jsonl for test_real_v1, test_swde_v1, val_real_v1, val_swde_v1 : {"id", "prompt"} built with drift.prompt.to_prompt,
       so the Kaggle notebook needs no project code and uses exactly the same template;
   manifest.json : the frozen-set sha256 values and the prompt template version;
   dataset-metadata.json : title, id <user>/selector-repair-eval-v1, licence placeholder (owner decides).
@@ -37,7 +37,7 @@ def main() -> int:
     ap.add_argument("--user", required=True, help="your Kaggle username")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ("test_real_v1", "test_swde_v1"):
+    for name in ("test_real_v1", "test_swde_v1", "val_real_v1", "val_swde_v1"):
         with (OUT / f"prompts_{name}.jsonl").open("w", encoding="utf-8", newline="\n") as f:
             for r in read_jsonl(ROOT / "data" / "rows" / f"{name}.jsonl"):
                 f.write(json.dumps({"id": r.id, "prompt": to_prompt(r)}, ensure_ascii=False) + "\n")

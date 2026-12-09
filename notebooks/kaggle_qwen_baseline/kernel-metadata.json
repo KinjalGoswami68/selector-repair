@@ -1,5 +1,5 @@
 {
-  "id": "YOUR_KAGGLE_USERNAME/selector-repair-qwen35-4b-untuned",
+  "id": "kinjalgoswami12/selector-repair-qwen35-4b-untuned",
   "title": "selector-repair qwen35-4b untuned",
   "code_file": "qwen35_4b_untuned.ipynb",
   "language": "python",
@@ -8,7 +8,9 @@
   "enable_gpu": "true",
   "enable_internet": "true",
   "machine_shape": "NvidiaTeslaT4",
-  "dataset_sources": ["YOUR_KAGGLE_USERNAME/selector-repair-eval-v1"],
+  "dataset_sources": [
+    "kinjalgoswami12/selector-repair-eval-v1"
+  ],
   "competition_sources": [],
   "kernel_sources": [],
   "model_sources": []

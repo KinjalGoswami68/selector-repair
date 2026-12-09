@@ -4,7 +4,8 @@ r"""M6 baselines on the frozen sets.
 
 1. text_search threshold: tuned on VAL ONLY (val_swde_v1 + val_real_v1 together, best overall accuracy;
    ties -> the lower threshold). The test files are not opened for this step.
-2. keep_old and text_search (tuned threshold) on test_real_v1 and test_swde_v1; plus a "gold" run that
+2. keep_old and text_search (tuned threshold) on val_swde_v1, val_real_v1, test_real_v1 and test_swde_v1
+   (text_search records also store "similarity" for scripts/combine_preds.py); plus a "gold" run that
    answers the stored gold, as a HARNESS CHECK only (it should score ~100%; not a baseline).
 Predictions -> data/preds/<name>__<set>.jsonl; scores -> data/eval/ (via scripts/evaluate.py).
 """
@@ -62,11 +63,12 @@ def tune(val_rows) -> tuple[float, list]:
     return best["threshold"], table
 
 
-def write_preds(path: Path, outputs: dict) -> None:
+def write_preds(path: Path, outputs: dict, extra: dict | None = None) -> None:
+    """extra: {id: {field: value}} stored next to the output (text_search: "similarity", for the combiner)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="\n") as f:
         for rid, out in outputs.items():
-            f.write(json.dumps({"id": rid, "output": out}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"id": rid, "output": out, **(extra or {}).get(rid, {})}, ensure_ascii=False) + "\n")
 
 
 def main() -> int:
@@ -81,7 +83,8 @@ def main() -> int:
     for t in table:
         print(f"  th {t['threshold']:.2f}  val acc {t['acc']}  false repair on gone {t['false_repair_on_gone']}")
     summary = {}
-    for test in ("test_real_v1", "test_swde_v1"):
+    # val predictions too (text_search with similarity, gold harness), for scripts/combine_preds.py tuning
+    for test in ("val_swde_v1", "val_real_v1", "test_real_v1", "test_swde_v1"):
         rows = list(read_jsonl(ROWS / f"{test}.jsonl"))
         found = found_for(rows)
         runs = {
@@ -89,9 +92,10 @@ def main() -> int:
             "text_search": {r.id: ts_output(found[r.id], th) for r in rows},
             "gold_harness_check": {r.id: answer(r.gold_status, r.gold_selector) for r in rows},
         }
+        sim = {r.id: {"similarity": round(found[r.id].ratio, 4)} for r in rows}
         for name, outs in runs.items():
             p = PREDS / f"{name}__{test}.jsonl"
-            write_preds(p, outs)
+            write_preds(p, outs, sim if name == "text_search" else None)
             agg = evaluate(p, ROWS / f"{test}.jsonl", name)
             summary[f"{name}/{test}"] = agg["overall"]
             print(f"{name:<20} {test:<14} acc {agg['overall']['acc']}  ({agg['overall']['pass']}/{agg['overall']['n']})")

@@ -24,6 +24,7 @@ CELLS = [
 
 Same prompt template as every other method (prompts are precomputed in the private dataset).
 Greedy decoding, max 128 new tokens, thinking OFF if the chat template supports it (recorded in run_info.json).
+Sets: val_real_v1, val_swde_v1 (for tuning the combiner cutoff), test_real_v1, test_swde_v1.
 Outputs: `/kaggle/working/preds_qwen35_4b_untuned__<set>.jsonl` with `{"id", "output"}` per row."""),
     ("code", """!pip install -q -U transformers accelerate
 import json, glob, os, time, platform
@@ -32,7 +33,13 @@ print(torch.__version__, transformers.__version__, torch.cuda.get_device_name(0)
     ("code", """MODEL = "Qwen/Qwen3.5-4B"
 MAX_NEW_TOKENS = 128
 BATCH = 4
-DATA = sorted(glob.glob('/kaggle/input/*/prompts_test_real_v1.jsonl'))[0].rsplit('/', 1)[0]
+SETS = ('val_real_v1', 'val_swde_v1', 'test_real_v1', 'test_swde_v1')
+hits = sorted(glob.glob('/kaggle/input/**/prompts_test_real_v1.jsonl', recursive=True))
+if not hits:
+    for d, _, files in os.walk('/kaggle/input'):
+        print(d, files[:5])
+    raise SystemExit('prompts_test_real_v1.jsonl not found under /kaggle/input')
+DATA = os.path.dirname(hits[0])
 print('dataset folder:', DATA, os.listdir(DATA))"""),
     ("code", """from transformers import AutoTokenizer
 tok = AutoTokenizer.from_pretrained(MODEL)
@@ -89,7 +96,7 @@ def run(name):
                 print(name, i + len(batch), '/', len(todo), f'{time.time() - t0:.0f}s')
     return len(rows), time.time() - t0
 
-timings = {name: run(name) for name in ('test_real_v1', 'test_swde_v1')}
+timings = {name: run(name) for name in SETS}
 print(timings)"""),
     ("code", """info = {'model': MODEL, 'model_class': model_class, 'dtype': 'float16', 'greedy': True,
         'max_new_tokens': MAX_NEW_TOKENS, 'batch': BATCH, 'thinking_off_supported': THINKING_OFF_SUPPORTED,

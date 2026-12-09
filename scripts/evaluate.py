@@ -26,15 +26,20 @@ WAYBACK_CACHE = ROOT / "data" / "raw" / "wayback"
 EVAL_DIR = ROOT / "data" / "eval"
 
 
-def evaluate(pred_path: Path, test_path: Path, name: str, out_dir: Path = EVAL_DIR) -> dict:
+def read_preds(pred_path: Path) -> dict:
     preds = {}
-    for line in pred_path.read_text(encoding="utf-8").splitlines():
+    for line in Path(pred_path).read_text(encoding="utf-8").splitlines():
         if line.strip():
             d = json.loads(line)
             preds[d["id"]] = d.get("output")
-    scorer = Scorer(SWDE_ROOT, WAYBACK_CACHE)
+    return preds
+
+
+def score_outputs(preds: dict, rows, scorer: Scorer | None = None) -> list[dict]:
+    """Per-row results for {id: raw output}; rows without a prediction count as failures ("missing")."""
+    scorer = scorer or Scorer(SWDE_ROOT, WAYBACK_CACHE)
     results = []
-    for row in read_jsonl(test_path):
+    for row in rows:
         if row.id not in preds:
             pred, why, status = None, "missing", "missing"
         else:
@@ -44,6 +49,12 @@ def evaluate(pred_path: Path, test_path: Path, name: str, out_dir: Path = EVAL_D
         results.append({"id": row.id, "case_type": row.case_type, "source": row.source, "lang": row.lang,
                         "field": row.field, "value_changed": value_changed(row), "status": status,
                         "parse": why, "selector": pred["selector"] if pred else None, **s})
+    return results
+
+
+def evaluate(pred_path: Path, test_path: Path, name: str, out_dir: Path = EVAL_DIR) -> dict:
+    preds = read_preds(pred_path)
+    results = score_outputs(preds, read_jsonl(test_path))
     agg = aggregate(results)
     agg["extra_predictions_not_in_test"] = len(set(preds) - {r["id"] for r in results})
     out_dir.mkdir(parents=True, exist_ok=True)
