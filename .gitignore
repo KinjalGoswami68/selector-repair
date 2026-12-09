@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 data/rows/
+data/preds/
+data/eval/
+data/kaggle/

@@ -28,6 +28,15 @@ Reply with JSON only, one of:
 {{"status": "gone", "selector": null}}"""
 
 
+VISIBLE = ("field", "old_selector", "returned_value", "last_known_value", "html_snippet")
+
+
+def visible(row: Row) -> dict:
+    """Exactly what a model or baseline may see at inference time (the prompt's inputs). true_value,
+    gold, recipe, split and page ids are NOT here; baselines take this dict, never the Row."""
+    return {k: getattr(row, k) for k in VISIBLE}
+
+
 def to_prompt(row: Row) -> str:
     returned = "nothing (no element matches)" if row.returned_value is None else json.dumps(row.returned_value, ensure_ascii=False)
     return TEMPLATE.format(

@@ -23,6 +23,7 @@ import random
 import statistics
 from collections import Counter
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 
 from selectolax.lexbor import LexborHTMLParser
@@ -380,10 +381,17 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
 
 # ------------------------------------------------------------------ rebuilding and scoring
 
-def _site_data(root: str | Path, row: Row) -> tuple[dict, dict]:
+@lru_cache(maxsize=8)
+def _site_data_cached(root: str, vertical: str, site: str, fld: str) -> tuple[dict, dict]:
     from .swde import find_sites
-    pages, gt = load_site(row.vertical, row.site, find_sites(root)[(row.vertical, row.site)])
-    return pages, single_values(gt, row.field, pages)
+    pages, gt = load_site(vertical, site, find_sites(root)[(vertical, site)])
+    return pages, single_values(gt, fld, pages)
+
+
+def _site_data(root: str | Path, row: Row) -> tuple[dict, dict]:
+    """(pages, single values) of the row's site and field; cached because scoring calls it per row.
+    Pages are strings and never modified, so sharing them is safe."""
+    return _site_data_cached(str(root), row.vertical, row.site, row.field)
 
 
 def rebuild_page(root: str | Path, row: Row) -> str:
