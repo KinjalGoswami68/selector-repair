@@ -4,18 +4,21 @@ r"""Training export for Adaption (BUILD ONLY, nothing is uploaded).
 
 Sources (train role only):
   swde_v1.jsonl rows with split == "train"                       -> source swde-synthetic
+  swde_more_v1.jsonl (if present; scripts/build_more_swde.py)     -> source swde-synthetic (train sites only)
   wayback_pilot_v2.jsonl + wayback_run2_collect.jsonl, split train -> source wayback (real redesigns)
   wayback_synth.jsonl                                             -> source wayback_synth
 Rules:
   - every row re-checked with drift.schema.validate (snippet-level judge); any failure stops the export;
   - sites of the frozen val/test sets are excluded (val_real domains goodreads.com, tudogostoso.com.br; SWDE
-    val/test sites; all test_real sites); the script asserts no train site and no train prompt is in val/test;
+    val/test sites; all test-role Wayback sites); the script asserts no train site and no train prompt is in
+    val/test;
   - train rows with target_in_snippet == False are dropped (rule from M3);
   - deduplicated: same id once; exact same (prompt, completion) once; a prompt with two DIFFERENT completions
     -> all its rows dropped (conflict);
+  - prompts over MAX_PROMPT_TOKENS Qwen3.5-4B tokens (chat-wrapped) are dropped (owner, 9 Dec 2026);
   - path old-selector share capped at 45% of the final set (owner, 5 Dec 2026) by a SEEDED drop of path rows,
-    taken from swde-synthetic rows only (real and synth Wayback rows are scarce; see the unsure list);
-  - columns: prompt / completion from drift.prompt (template v1) plus metadata columns.
+    taken from swde-synthetic rows only (real and synth Wayback rows are scarce);
+  - columns: id, prompt, completion (drift.prompt, template v1) plus metadata columns.
 Writes data/rows/train_export_v1.jsonl and data/rows/train_export_v1_report.json (gitignored).
 """
 
@@ -41,50 +44,41 @@ OUT = ROWS / "train_export_v1.jsonl"
 REPORT = ROWS / "train_export_v1_report.json"
 SEED = 20261209
 PATH_CAP = 0.45
+MAX_PROMPT_TOKENS = 4096
 FROZEN = ("test_real_v1", "test_swde_v1", "val_real_v1", "val_swde_v1")
 TOK = ROOT / "data" / "raw" / "hf" / "Qwen3.5-4B" / "tokenizer.json"
 WRAP = "<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+MORE = "swde_more_v1"
 
 
 def load(name: str) -> list:
     return list(read_jsonl(ROWS / f"{name}.jsonl"))
 
 
-def cap_path(rows: list, cap: float, seed: int) -> tuple[list, int]:
-    """Drop the fewest swde-synthetic path rows (seeded choice) so path share <= cap. Returns (rows, dropped)."""
-    n, n_path = len(rows), sum(r.old_selector_style == "path" for r in rows)
-    if n_path <= cap * n:
-        return rows, 0
-    k = 0
-    while (n_path - k) > cap * (n - k):
-        k += 1
-    pool = sorted(r.id for r in rows if r.old_selector_style == "path" and r.source == "swde-synthetic")
-    if k > len(pool):
-        raise SystemExit(f"cannot reach the path cap: need to drop {k}, only {len(pool)} swde path rows")
-    drop = set(random.Random(seed).sample(pool, k))
-    return [r for r in rows if r.id not in drop], k
-
-
-def tstats(xs: list[int]) -> dict:
-    return {"n": len(xs), "min": min(xs), "median": int(statistics.median(xs)), "max": max(xs), "total": sum(xs)}
-
-
-def main() -> int:
-    utf8_stdout()
+def held_out() -> tuple[set, set]:
+    """(sites, prompts) of everything that is not training: frozen val/test, SWDE val/test sites, test-role
+    Wayback sites."""
     frozen = {n: load(n) for n in FROZEN}
-    held_sites = {r.site for rows in frozen.values() for r in rows}
-    held_prompts = {to_prompt(r) for rows in frozen.values() for r in rows}
-    swde = load("swde_v1")
-    held_sites |= {r.site for r in swde if r.split in ("val", "test")}
+    sites = {r.site for rows in frozen.values() for r in rows}
+    prompts = {to_prompt(r) for rows in frozen.values() for r in rows}
+    sites |= {r.site for r in load("swde_v1") if r.split in ("val", "test")}
     for name in ("wayback_pilot_v2", "wayback_run2_collect"):
-        held_sites |= {r.site for r in load(name) if r.split == "test"}
+        sites |= {r.site for r in load(name) if r.split == "test"}
+    return sites, prompts
 
+
+def candidates(include_more: bool = True) -> tuple[list, dict, set, set]:
+    """Rows that may train, after held-out, target and judge checks and dedup (BEFORE token and path caps).
+    Returns (rows, counts, held_sites, held_prompts). Also used by scripts/build_more_swde.py."""
+    held_sites, held_prompts = held_out()
     counts: dict = {"read": Counter(), "dropped": Counter()}
+    sources = [("swde_v1", [r for r in load("swde_v1") if r.split == "train"])]
+    if include_more and (ROWS / f"{MORE}.jsonl").exists():
+        sources.append((MORE, [r for r in load(MORE) if r.split == "train"]))
+    sources += [("wayback_pilot_v2", [r for r in load("wayback_pilot_v2") if r.split == "train"]),
+                ("wayback_run2_collect", [r for r in load("wayback_run2_collect") if r.split == "train"]),
+                ("wayback_synth", load("wayback_synth"))]
     cand = []
-    sources = [("swde_v1", [r for r in swde if r.split == "train"]),
-               ("wayback_pilot_v2", [r for r in load("wayback_pilot_v2") if r.split == "train"]),
-               ("wayback_run2_collect", [r for r in load("wayback_run2_collect") if r.split == "train"]),
-               ("wayback_synth", load("wayback_synth"))]
     for fname, rows in sources:
         for r in rows:
             counts["read"][fname] += 1
@@ -119,40 +113,75 @@ def main() -> int:
         before = len(out)
         out = [r for r in out if to_prompt(r) not in conflict]
         counts["dropped"]["conflicting_completion"] += before - len(out)
+    return out, counts, held_sites, held_prompts
+
+
+def cap_path(rows: list, cap: float, seed: int) -> tuple[list, int]:
+    """Drop the fewest swde-synthetic path rows (seeded choice) so path share <= cap. Returns (rows, dropped)."""
+    n, n_path = len(rows), sum(r.old_selector_style == "path" for r in rows)
+    if n_path <= cap * n:
+        return rows, 0
+    k = 0
+    while (n_path - k) > cap * (n - k):
+        k += 1
+    pool = sorted(r.id for r in rows if r.old_selector_style == "path" and r.source == "swde-synthetic")
+    if k > len(pool):
+        raise SystemExit(f"cannot reach the path cap: need to drop {k}, only {len(pool)} swde path rows")
+    drop = set(random.Random(seed).sample(pool, k))
+    return [r for r in rows if r.id not in drop], k
+
+
+def tstats(xs: list[int]) -> dict:
+    return {"n": len(xs), "min": min(xs), "median": int(statistics.median(xs)), "max": max(xs), "total": sum(xs)}
+
+
+def main() -> int:
+    utf8_stdout()
+    out, counts, held_sites, held_prompts = candidates()
+
+    from tokenizers import Tokenizer
+    tok = Tokenizer.from_file(str(TOK))
+    ptok = {r.id: len(tok.encode(WRAP.format(p=to_prompt(r))).ids) for r in out}
+    long_rows = [r for r in out if ptok[r.id] > MAX_PROMPT_TOKENS]
+    out = [r for r in out if ptok[r.id] <= MAX_PROMPT_TOKENS]
+    counts["dropped"][f"prompt_over_{MAX_PROMPT_TOKENS}_tokens"] = len(long_rows)
 
     path_before = sum(r.old_selector_style == "path" for r in out)
     n_before = len(out)
     out, k = cap_path(out, PATH_CAP, SEED)
     counts["dropped"]["path_cap_seeded (swde-synthetic)"] = k
 
-    # leakage asserts
     assert not ({r.site for r in out} & held_sites), "a held-out site is in train"
     leaked = [r.id for r in out if to_prompt(r) in held_prompts]
     assert not leaked, f"train prompts equal to val/test prompts: {leaked[:5]}"
+    assert len({r.id for r in out}) == len(out)
 
-    from tokenizers import Tokenizer
-    tok = Tokenizer.from_file(str(TOK))
-    p_tok, c_tok = [], []
+    c_tok = []
     with OUT.open("w", encoding="utf-8", newline="\n") as f:
         for r in out:
-            prompt, completion = to_prompt(r), to_completion(r)
-            p_tok.append(len(tok.encode(WRAP.format(p=prompt)).ids))
+            completion = to_completion(r)
             c_tok.append(len(tok.encode(completion).ids))
-            f.write(json.dumps({"id": r.id, "prompt": prompt, "completion": completion, "source": r.source,
+            f.write(json.dumps({"id": r.id, "prompt": to_prompt(r), "completion": completion, "source": r.source,
                                 "site": r.site, "lang": r.lang, "field": r.field, "case_type": r.case_type,
                                 "value_changed": value_changed(r), "old_selector_style": r.old_selector_style,
                                 "template_version": TEMPLATE_VERSION}, ensure_ascii=False) + "\n")
+    p_tok = [ptok[r.id] for r in out]
 
     def by(key):
         return dict(Counter(key(r) for r in out).most_common())
 
+    n = len(out)
     report = {
-        "rows": len(out), "seed": SEED, "template_version": TEMPLATE_VERSION, "path_cap": PATH_CAP,
+        "rows": n, "seed": SEED, "template_version": TEMPLATE_VERSION, "path_cap": PATH_CAP,
+        "max_prompt_tokens": MAX_PROMPT_TOKENS,
         "read": dict(counts["read"]), "dropped": {k: v for k, v in counts["dropped"].items() if v},
+        "dropped_long_prompt_ids": {r.id: ptok[r.id] for r in long_rows},
         "path_share_before_cap": f"{path_before}/{n_before} = {path_before / n_before:.4f}",
-        "path_share_after_cap": round(sum(r.old_selector_style == "path" for r in out) / len(out), 4),
-        "by_source": by(lambda r: r.source), "by_case": by(lambda r: r.case_type), "by_lang": by(lambda r: r.lang),
-        "by_value_changed": by(value_changed), "by_style": by(lambda r: r.old_selector_style),
+        "path_share_after_cap": round(sum(r.old_selector_style == "path" for r in out) / n, 4),
+        "by_source": by(lambda r: r.source), "by_case": by(lambda r: r.case_type),
+        "case_share": {c: round(v / n, 4) for c, v in by(lambda r: r.case_type).items()},
+        "by_lang": by(lambda r: r.lang), "by_value_changed": by(value_changed),
+        "by_style": by(lambda r: r.old_selector_style),
         "by_source_case": by(lambda r: f"{r.source}/{r.case_type}"),
         "sites": len({r.site for r in out}), "held_out_sites_excluded": len(held_sites),
         "tokens_prompt_qwen35": tstats(p_tok), "tokens_completion_qwen35": tstats(c_tok),
