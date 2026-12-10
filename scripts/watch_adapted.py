@@ -3,7 +3,8 @@ r"""Watch the full Adaptive Data run; when it finishes, download, gate twice and
     Start / restart (PowerShell, from the project folder):
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList scripts\watch_adapted.py -WindowStyle Hidden
 
-Every 5 minutes it reads the run's status (read-only; this script never calls adapt, upload or AutoScientist, so it
+Every 5 minutes it reads the run's status; network errors or hung calls are retried every 60 s, forever, and
+an hourly "still waiting" line shows it is alive (scripts/watch_common.py). Read-only: this script never calls adapt, upload or AutoScientist, so it
 cannot spend credits). When the status is succeeded (or failed: the partial download is gated and the report
 says FAILED), it does, by itself:
   1. download as jsonl  -> data/rows/train_export_v1_adapted.jsonl
@@ -20,7 +21,6 @@ import json
 import os
 import subprocess
 import sys
-import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from drift.console import utf8_stdout  # noqa: E402
+from watch_common import Log, poll, retry_forever, take_lock  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
 STATE = ROWS / "adaption_state_full.json"
@@ -40,23 +41,11 @@ LOG = ROWS / "adapted_v1_watch.log"
 LOCK = ROWS / "adapted_v1_watch.lock"
 STATUS = ROWS / "train_export_v1_adapted.status"    # run status at download time (succeeded / failed)
 PY = sys.executable
-EVERY = 300                      # seconds
-MAX_HOURS = 24
+EVERY = 300                      # seconds between status checks (network errors: every 60 s, forever)
 SFT_MIN_ROWS = 1000              # AutoScientist docs: SFT minimum
 
 
-def pid_alive(pid: str) -> bool:
-    """Windows-safe liveness check (os.kill(pid, 0) would TERMINATE the process on Windows)."""
-    if not pid.isdigit():
-        return False
-    out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
-    return pid in out.split()
-
-
-def say(msg: str) -> None:
-    with LOG.open("a", encoding="utf-8") as f:
-        f.write(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {msg}\n")
-    print(msg, flush=True)
+say = Log(LOG)
 
 
 def step(args: list[str], name: str) -> str:
@@ -71,36 +60,19 @@ def step(args: list[str], name: str) -> str:
 
 
 def wait_for_run(state: dict) -> str:
+    """Poll every 5 min until succeeded/failed (network errors and hangs: retry every 60 s, forever), then
+    download (also retried forever). Returns the run status."""
     import adaption_run as a
     c = a.client()
     ds = state.get("run_dataset_id") or state["dataset_id"]
-    deadline = time.time() + MAX_HOURS * 3600
-    last = None
-    while time.time() < deadline:
-        try:
-            st = a.dump(c.datasets.get_status(ds))
-        except Exception as exc:                      # network blips: log and keep waiting
-            say(f"status check failed ({type(exc).__name__}: {str(exc)[:200]}); retry in {EVERY}s")
-            time.sleep(EVERY)
-            continue
-        line = f"status {st['status']} progress {st.get('progress')}"
-        if line != last:
-            say(line)
-            last = line
-        if st["status"] in ("succeeded", "failed"):
-            for attempt in range(3):
-                try:
-                    DOWNLOAD.write_bytes(c.datasets.download(ds, file_format="jsonl").read())
-                    break
-                except Exception as exc:
-                    say(f"download failed ({type(exc).__name__}); retry in 60s")
-                    time.sleep(60)
-            else:
-                raise SystemExit("download failed 3 times")
-            say(f"downloaded {DOWNLOAD.name} ({DOWNLOAD.stat().st_size} bytes)")
-            return st["status"]
-        time.sleep(EVERY)
-    raise SystemExit(f"run not finished after {MAX_HOURS} h")
+    st = poll(lambda: a.dump(c.datasets.get_status(ds)),
+              lambda st: f"status {st['status']} progress {st.get('progress')}",
+              lambda st: st["status"] in ("succeeded", "failed"), say, every=EVERY)
+    data = retry_forever(lambda: c.datasets.download(ds, file_format="jsonl", timeout=600).read(), say,
+                         "download", deadline=900)
+    DOWNLOAD.write_bytes(data)
+    say(f"downloaded {DOWNLOAD.name} ({DOWNLOAD.stat().st_size} bytes)")
+    return st["status"]
 
 
 def write_report(status: str, stats_out: str, credits: dict) -> None:
@@ -162,13 +134,8 @@ def main() -> int:
     if REPORT.exists():
         say(f"{REPORT.name} already exists: nothing to do (delete it to redo the gating)")
         return 0
-    if LOCK.exists():
-        pid = LOCK.read_text().strip()
-        if pid_alive(pid):
-            say(f"another watcher is running (pid {pid}); exiting")
-            return 0
-        say(f"stale lock (pid {pid} not running) removed")
-    LOCK.write_text(str(os.getpid()))
+    if not take_lock(LOCK, say):
+        return 0
     try:
         state = json.loads(STATE.read_text(encoding="utf-8"))
         say(f"watching run {state.get('run_id')} (dataset {state.get('run_dataset_id')})")

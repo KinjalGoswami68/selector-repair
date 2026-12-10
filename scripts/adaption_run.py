@@ -10,6 +10,8 @@ Jobs (owner approvals):
   pilot (10 Dec 2026): adaption_pilot_20.jsonl, cap 30 credits, prompt rephrasing OFF.
   full  (10 Dec 2026): train_export_v1.jsonl (1,361 rows), cap 150 credits, prompt rephrasing ON.
   raw   (10 Dec 2026): train_adapted_v1.jsonl uploaded with processing_mode "raw", for AutoScientist. No run.
+  train (10 Dec 2026): train_export_v1.jsonl raw as selector-repair-train-v1 (must show 1,361 rows), then
+        `train` starts ONE AutoScientist run: Qwen/Qwen3.5-4B, instruction, LoRA, max_iterations 3, default target.
 The key is read from .env (ADAPTION_API_KEY) and never printed. State per job (dataset ids, run id, estimates)
 goes to data/rows/adaption_state_<job>.json (gitignored), so no upload or run happens twice by accident.
 The API has no balance endpoint for tabular datasets (preprocessing-credits answers 400 "only applicable to
@@ -55,6 +57,15 @@ JOBS = {
              "rephrase": True, "blueprint": BLUEPRINT + REWORD_RULE, "out": ROWS / "train_export_v1_adapted.jsonl"},
     "raw": {"file": ROWS / "train_adapted_v1.jsonl", "name": "selector-repair-train-adapted-v1", "cap": 0.0,
             "processing_mode": "raw"},
+    # owner, 10 Dec 2026: ONE AutoScientist run on our own verified rows, raw processing (no adaptation)
+    "train": {"file": ROWS / "train_export_v1.jsonl", "name": "selector-repair-train-v1", "cap": 0.0,
+              "processing_mode": "raw", "expect_rows": 1361,
+              "autoscientist": {"model": "Qwen/Qwen3.5-4B", "training_method": "instruction", "max_iterations": 3,
+                                "hyperparams": {"training_type": "lora"},
+                                # a raw dataset stores the mapped columns as original_prompt / original_completion
+                                # (checked 10 Dec 2026: identical to the export; "prompt" was refused with a 400)
+                                "column_mapping": {"prompt": "original_prompt",
+                                                   "completion": "original_completion"}}},
 }
 
 
@@ -117,6 +128,9 @@ def cmd_upload(c, job, st):
         status = dump(c.datasets.wait_for_completion(st.d["dataset_id"], timeout=3600))
         st.log("status", status)
         print("status:", json.dumps(status, ensure_ascii=False))
+        want = job.get("expect_rows")
+        if want is not None and status.get("row_count") != want:
+            raise SystemExit(f"dataset shows {status.get('row_count')} rows, expected {want}: stop and check")
 
 
 def estimate(c, job, st) -> dict:
@@ -155,20 +169,39 @@ def cmd_run(c, job, st):
     print(f"downloaded {job['out']} ({job['out'].stat().st_size} bytes)")
 
 
+def cmd_train(c, job, st):
+    """Start ONE AutoScientist run (owner approval per run). Refuses if this job already started one."""
+    if st.d.get("experiment_id"):
+        raise SystemExit(f"AutoScientist already started for this job: {st.d['experiment_id']}; not starting another")
+    status = dump(c.datasets.get_status(st.d["dataset_id"]))
+    if status.get("status") != "succeeded":
+        raise SystemExit(f"dataset not ready: {status}")
+    spec = job["autoscientist"]
+    run = dump(c.autoscientist.create(dataset_id=st.d["dataset_id"], idempotency_key=f"{job['name']}-train-2",
+                                      **spec))
+    st.d["experiment_id"] = run["id"]
+    st.d["train_started_local"] = f"{datetime.now():%Y-%m-%d %H:%M:%S}"
+    st.log("autoscientist_create", {"request": spec, "response": run})
+    print(json.dumps(run, indent=1, ensure_ascii=False))
+
+
 def main() -> int:
     utf8_stdout()
     ap = argparse.ArgumentParser()
     ap.add_argument("--job", choices=sorted(JOBS), required=True)
-    ap.add_argument("cmd", choices=("info", "upload", "estimate", "run"))
+    ap.add_argument("cmd", choices=("info", "upload", "estimate", "run", "train"))
     args = ap.parse_args()
     job, st = JOBS[args.job], State(args.job)
+    if args.cmd == "train" and ("autoscientist" not in job or not st.d.get("dataset_id")):
+        raise SystemExit("train: needs a job with an autoscientist spec, uploaded first")
     if args.cmd in ("estimate", "run"):
         if job.get("processing_mode") == "raw":
             raise SystemExit("raw job: upload only, no adaptation run")
         if not st.d.get("dataset_id"):
             raise SystemExit("upload first")
     c = client()
-    {"info": cmd_info, "upload": cmd_upload, "estimate": cmd_estimate, "run": cmd_run}[args.cmd](c, job, st)
+    {"info": cmd_info, "upload": cmd_upload, "estimate": cmd_estimate, "run": cmd_run,
+     "train": cmd_train}[args.cmd](c, job, st)
     return 0
 
 
