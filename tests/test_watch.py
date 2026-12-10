@@ -6,8 +6,7 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
-from watch_common import Log, call_with_deadline, poll, retry_forever  # noqa: E402
+from drift.watch import Log, call_with_deadline, poll, retry_forever  # noqa: E402
 
 
 def test_hung_call_is_abandoned():

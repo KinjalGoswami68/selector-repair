@@ -4,7 +4,7 @@ r"""Watch the full Adaptive Data run; when it finishes, download, gate twice and
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList scripts\watch_adapted.py -WindowStyle Hidden
 
 Every 5 minutes it reads the run's status; network errors or hung calls are retried every 60 s, forever, and
-an hourly "still waiting" line shows it is alive (scripts/watch_common.py). Read-only: this script never calls adapt, upload or AutoScientist, so it
+an hourly "still waiting" line shows it is alive (src/drift/watch.py). Read-only: this script never calls adapt, upload or AutoScientist, so it
 cannot spend credits). When the status is succeeded (or failed: the partial download is gated and the report
 says FAILED), it does, by itself:
   1. download as jsonl  -> data/rows/train_export_v1_adapted.jsonl
@@ -30,7 +30,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from drift.console import utf8_stdout  # noqa: E402
-from watch_common import Log, poll, retry_forever, take_lock  # noqa: E402
+from drift.watch import Log, poll, retry_forever, take_lock  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
 STATE = ROWS / "adaption_state_full.json"

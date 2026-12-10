@@ -4,7 +4,7 @@ r"""Watch the AutoScientist training run; when it finishes, download the adapter
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList scripts\watch_train.py -WindowStyle Hidden
 
 Every 5 minutes it reads the run (autoscientist.get; read-only, this script never creates or cancels a run and
-never pushes to Kaggle). Network errors or hung calls are retried every 60 s, forever (scripts/watch_common.py);
+never pushes to Kaggle). Network errors or hung calls are retried every 60 s, forever (src/drift/watch.py);
 an hourly "still waiting" line shows it is alive. When the run has succeeded and its artifact is downloadable
 (or it failed / was cancelled), it does by itself:
   1. download the adapter tar -> data/models/train_v1/<run id>.tgz (retried forever);
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from drift.console import utf8_stdout  # noqa: E402
-from watch_common import Log, poll, retry_forever, take_lock  # noqa: E402
+from drift.watch import Log, poll, retry_forever, take_lock  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
 STATE = ROWS / "adaption_state_train.json"
