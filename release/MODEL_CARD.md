@@ -10,6 +10,27 @@ tags: [web-scraping, css-selectors, lora]
 Give it a field name, the CSS selector that broke after a site redesign, the last value it scraped, and the new
 page; it answers with a new selector, or says the field is gone.
 
+**Current release candidate: v2** (Qwen3.5-4B + LoRA trained on `train_export_v2.jsonl`). It was chosen by the
+release rule fixed on 10 Dec 2026: the candidate with the best combined val accuracy (val_real_v1 + val_swde_v1,
+model alone); ties go to the smaller model; test results never choose the release. A Qwen3.5-9B run is in progress
+and will be judged by the same rule.
+
+| candidate (model alone) | val_real_v1 | val_swde_v1 | combined val |
+|---|---|---|---|
+| Qwen3.5-4B, untuned | 40/40 | 35/123 | 75/163 |
+| Qwen3.5-4B + LoRA v1 | 40/40 | 40/123 | 80/163 |
+| **Qwen3.5-4B + LoRA v2** | 40/40 | 73/123 | **113/163** |
+
+Source: `data/eval/<model>__val_real_v1.json` and `__val_swde_v1.json`.
+
+**What v2 does and does not improve, in plain terms:**
+- On synthetic SWDE redesigns it is much better: 211/327 (64.5%) against 139/327 for the untuned model, and it
+  wrongly invents a selector on only 6% of gone rows (untuned: 64%).
+- **On real redesigns the gain is within 2 rows**: 144/169 against 142/169 for the untuned model. Treat that as
+  no clear change, not as an improvement.
+- **German got worse**: 18/36 against 27/36 for the untuned model (v1: 14/36). English improved (71/76 against
+  61/76). See Limitations.
+
 ## Results (locked metrics)
 
 The metrics were fixed on 9 Dec 2026, before any model result existed. The two test sets are always reported
@@ -23,9 +44,11 @@ current value; on a gone row only a "gone" answer passes.
 | keep the old selector | 0/169 (0.0%) | 0/32 | 0/161 | 0/8 |
 | text search for the last known value | 131/169 (77.5%) | 15/32 | 128/161 | 3/8 |
 | Qwen3.5-4B, untuned | 142/169 (84.0%) | 26/32 | 138/161 | 4/8 |
-| **Qwen3.5-4B + this LoRA (v1)** | _pending_ | _pending_ | _pending_ | _pending_ |
+| Qwen3.5-4B + LoRA v1 | 125/169 (74.0%) | 19/32 | 124/161 | 1/8 |
+| **Qwen3.5-4B + LoRA v2 (release candidate)** | **144/169 (85.2%)** | 24/32 | 143/161 | 1/8 |
 | text search, then untuned Qwen | 143/169 (84.6%) | 27/32 | 140/161 | 3/8 |
-| **text search, then this LoRA** | _pending_ | _pending_ | _pending_ | _pending_ |
+| text search, then LoRA v1 | 136/169 (80.5%) | 20/32 | 133/161 | 3/8 |
+| **text search, then LoRA v2** | **140/169 (82.8%)** | 24/32 | 137/161 | 3/8 |
 
 **test_swde_v1** (327 synthetic redesigns of 16 SWDE sites never seen in training; English)
 
@@ -34,9 +57,11 @@ current value; on a gone row only a "gone" answer passes.
 | keep the old selector | 0/327 (0.0%) | 0/159 | 0/180 | 0/78 | 0/69 | 1.00 |
 | text search for the last known value | 186/327 (56.9%) | 31/159 | 90/180 | 36/78 | 60/69 | 0.13 |
 | Qwen3.5-4B, untuned | 139/327 (42.5%) | 66/159 | 90/180 | 24/78 | 25/69 | 0.64 |
-| **Qwen3.5-4B + this LoRA (v1)** | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
+| Qwen3.5-4B + LoRA v1 | 163/327 (49.8%) | 71/159 | 94/180 | 34/78 | 35/69 | 0.49 |
+| **Qwen3.5-4B + LoRA v2 (release candidate)** | **211/327 (64.5%)** | 88/159 | 102/180 | 44/78 | 65/69 | 0.06 |
 | text search, then untuned Qwen | 189/327 (57.8%) | 69/159 | 121/180 | 43/78 | 25/69 | 0.64 |
-| **text search, then this LoRA** | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
+| text search, then LoRA v1 | 203/327 (62.1%) | 74/159 | 120/180 | 49/78 | 34/69 | 0.51 |
+| **text search, then LoRA v2** | **246/327 (75.2%)** | 87/159 | 127/180 | 55/78 | 64/69 | 0.07 |
 
 Accuracy by language (test_real_v1)
 
@@ -44,14 +69,20 @@ Accuracy by language (test_real_v1)
 |---|---|---|---|---|---|
 | text search | 57 | 17 | 31 | 14 | 12 |
 | Qwen3.5-4B, untuned | 61 | 27 | 29 | 13 | 12 |
-| **this LoRA (v1)** | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
+| LoRA v1 | 56 | 14 | 30 | 13 | 12 |
+| **LoRA v2 (release candidate)** | 71 | **18** | 30 | 13 | 12 |
 | text search, then untuned Qwen | 61 | 25 | 31 | 14 | 12 |
+| text search, then LoRA v1 | 61 | 18 | 31 | 14 | 12 |
+| text search, then LoRA v2 | 61 | 22 | 31 | 14 | 12 |
+
+On test_real_v1 the v2 model alone (144) beats "text search, then v2" (140); on test_swde_v1 the combined system is
+best (246). Both are reported; neither result was used to choose anything.
 
 Source of every number in these tables: `data/eval/<system>__<set>.json`, produced by `scripts/evaluate.py` and
 printed with `scripts/metrics_table.py` (written to `data/eval/locked_metrics.md`).
 - "text search, then model": text search answers first; the model is asked only when text search says gone or its
-  match similarity is below a cutoff. The cutoff is tuned on the val sets only (0.80 for the untuned model;
-  `data/eval/text_search_then_qwen35_4b_untuned_cutoff_tuning.json`). The script refuses to tune on test sets.
+  match similarity is below a cutoff. The cutoff is tuned on the val sets only (0.80 for the untuned model, v1 and
+  v2; `data/eval/text_search_then_<model>_cutoff_tuning.json`). The script refuses to tune on test sets.
 - Untuned and tuned runs use the same prompts and decoding: Kaggle T4, fp16, greedy, max 128 new tokens, thinking
   off, transformers 5.27.0 (`notebooks/kaggle_tuned_eval/`, `run_info.json` in the Kaggle output).
 
@@ -78,15 +109,20 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
 
 ## Training
 
-- Adapter: LoRA r 16, alpha 32, dropout 0, all 7 linear projections; 1 epoch, learning rate 5e-5 with a cosine
-  schedule, loss on completions only. Trained by Adaption AutoScientist (run aed3b01f-773d-4dc6-978d-f11d50cfd81e),
-  which stopped after 1 of 3 allowed iterations. Its own win rate was 0.4875 against a target of 0.7. That is
-  AutoScientist's metric, not ours, and the API gives no reason for the early stop. Source:
-  `data/rows/train_v1_report.md`.
-  The adapter config names `togethercomputer/Qwen3.5-4B` as its base; see Data sources and licences.
-- Training data: `train_export_v1.jsonl`, 1,361 rows. By source: 1,268 synthetic SWDE redesigns, 52 real Wayback
-  redesigns, 41 synthetic changes applied to cached modern pages. Case mix: 55.0% loud, 25.0% silent, 20.0% gone.
-  Source: `data/rows/train_export_v1_report.json`.
+- **v2 adapter (release candidate):** LoRA r 32, alpha 64, dropout 0.05, all 7 linear projections; 2 epochs,
+  learning rate 5e-5 with a cosine schedule (warmup 3%, minimum 10% of the peak), batch size 8, loss on completions
+  only. Trained by Adaption AutoScientist (run feb9e7a8-b80f-43a3-97c5-dd94b69a07d7, 09:24-10:31 UTC on 10 Dec
+  2026), which used all 3 allowed iterations. Its own best win rate was 0.6222 against a target of 0.7; that is
+  AutoScientist's metric, not ours. Source: the run record from the AutoScientist API (`autoscientist.get`), also
+  written to `data/rows/train_v2_report.md` by the watcher.
+- **v2 training data:** `train_export_v2.jsonl`, 1,665 rows. By source: 1,566 synthetic SWDE redesigns (300 of
+  them with the "modernise" redesign, see Adaption tools used), 52 real Wayback redesigns, 47 synthetic changes on
+  cached modern pages. Case mix: 914 loud, 416 silent, 335 gone (54.9/25.0/20.1%). Path-style golds 45.0% after the
+  seeded cap. Source: `data/rows/train_export_v2_report.json`.
+- v1 adapter (superseded, reported for comparison): LoRA r 16, alpha 32, dropout 0, 1 epoch, run
+  aed3b01f-773d-4dc6-978d-f11d50cfd81e, stopped after 1 of 3 iterations (win rate 0.4875, no reason given by the
+  API), trained on `train_export_v1.jsonl` (1,361 rows). Source: `data/rows/train_v1_report.md`.
+- Both adapter configs name `togethercomputer/Qwen3.5-4B` as their base; see Data sources and licences.
 - Every training row passed the judge before it was saved: the gold selector matches exactly one element, with
   the right text, in both the snippet and the full page. Synthetic golds must also work on at least 80% of up to
   10 sibling pages that got the same redesign. Gold = the shortest selector that passes, and hashed class names
@@ -112,8 +148,12 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
 
 ## Limitations
 
-- **Mostly English training.** 98% of training rows are English (1,351 of 1,361) and 93% are SWDE, while
-  test_real_v1 is 45% English. Source: `data/rows/train_export_v1_report.json`.
+- **German real redesigns got worse.** On test_real_v1, v2 gets 18 of 36 German rows against 27 of 36 for the
+  untuned model (v1: 14). English rose from 61 to 71 of 76, so the total moved by only 2 rows (142 -> 144): the
+  real-redesign gain is within 2 rows and should not be read as a real improvement. If you scrape German sites,
+  test the untuned model and this adapter on your own pages first.
+- **Mostly English training.** 99.4% of v2 training rows are English (1,655 of 1,665; hi 8, ru 2) and 94% are
+  SWDE, while test_real_v1 is 45% English. Source: `data/rows/train_export_v2_report.json`.
 - **Ratings are rare.** ratingValue has 6 training rows in v1 and 12 of 1,665 in v2. Source:
   `data/rows/train_export_v2_report.json`.
 - **Real test values mostly did not change.** In test_real_v1 the value is unchanged in 137 of 169 rows, which
@@ -121,7 +161,7 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
 - **"Verified" means one real element, not the right value.** heal() checks that the selector is valid and
   matches exactly one element with non-empty text. It cannot know the current true value.
 - **"Gone" answers cannot be verified.** A page cannot prove a field is absent, so heal() never marks a gone
-  answer verified. The untuned model wrongly repairs 64% of gone rows on test_swde_v1.
+  answer verified. On test_swde_v1 the untuned model wrongly repairs 64% of gone rows, v2 6%.
 - SWDE pages are US English sites from about 2011. test_real_v1 has no gone rows, because removals cannot be
   confirmed automatically on real pages.
 
@@ -143,9 +183,9 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
   data v2 (`train_export_v2.jsonl`, 1,665 rows) added 300 rows with a "modernise" redesign: hashed class names
   plus `data-testid` attributes, so the gold must be an attribute selector. That brought attribute golds from 10 to
   247 (233 with `data-*`). The cached pages gave only 6 more rating rows, so ratingValue went from 6 to 12.
-  Sources: `data/rows/train_export_v1_report.json`, `data/rows/train_export_v2_report.json`. **The released adapter
-  was trained on v1.** v2 is uploaded to Adaption but has not been trained on.
-- **AutoScientist** trained the adapter (see Training).
+  Sources: `data/rows/train_export_v1_report.json`, `data/rows/train_export_v2_report.json`. **The release
+  candidate adapter was trained on v2** (uploaded raw as selector-repair-train-v2).
+- **AutoScientist** trained the adapters (see Training).
 
 ## Data sources and licences
 
@@ -158,5 +198,5 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
   togethercomputer/Qwen3.5-4B` (AutoScientist's training copy), not `Qwen/Qwen3.5-4B`. That repository is not
   public (Hugging Face API: 401, checked 10 Dec 2026), so we could not compare its weights with Qwen/Qwen3.5-4B.
   Our evaluation loads the adapter on Qwen/Qwen3.5-4B. The adapter was trained on the multimodal Qwen3.5 wrapper
-  (layer names `model.language_model.layers.N`), so the eval notebook renames them to `model.layers.N`; all 256
-  LoRA tensors load and every lora_B is non-zero (run_info.json of the Kaggle eval).
+  (layer names `model.language_model.layers.N`), so the eval notebook renames them to `model.layers.N`; for both v1
+  and v2 all 256 LoRA tensors load and every lora_B is non-zero (run_info.json of each Kaggle eval).

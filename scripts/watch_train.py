@@ -3,6 +3,7 @@ r"""Watch the AutoScientist training run; when it finishes, download the adapter
     Start / restart (PowerShell, from the project folder):
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList scripts\watch_train.py -WindowStyle Hidden
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList "scripts\watch_train.py --job train_v2" -WindowStyle Hidden
+    Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList "scripts\watch_train.py --job train_9b" -WindowStyle Hidden
 
 --job train (default): run train_v1, paths *_v1, step 2 is a --dry-run.
 --job train_v2 (owner, 10 Dec 2026): run 2 on selector-repair-train-v2; step 2 is the REAL Kaggle eval exactly like v1
@@ -39,7 +40,11 @@ from drift.watch import Log, poll, retry_forever, take_lock  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
 JOBS = {"train": {"tag": "v1", "dataset": "selector-repair-train-v1, raw, 1,361 rows", "eval": "dry"},
-        "train_v2": {"tag": "v2", "dataset": "selector-repair-train-v2, raw, 1,665 rows", "eval": "kaggle"}}
+        "train_v2": {"tag": "v2", "dataset": "selector-repair-train-v2, raw, 1,665 rows", "eval": "kaggle"},
+        # owner, 10 Dec 2026: run 3 = Qwen/Qwen3.5-9B on the same dataset; step 2 = scripts/kaggle_eval_9b.py (waits
+        # for the 4B beam kernels, then untuned 9B + tuned 9B, normal decoding; stops if 9B does not fit or fails twice)
+        "train_9b": {"tag": "9b", "dataset": "selector-repair-train-v2 (same upload as train_v2), raw, 1,665 rows",
+                     "eval": "kaggle9b", "run_name": "qwen35_9b_lora_v2"}}
 JOB = sys.argv[sys.argv.index("--job") + 1] if "--job" in sys.argv else "train"
 CFG = JOBS[JOB]
 STATE = ROWS / f"adaption_state_{JOB}.json"
@@ -47,7 +52,7 @@ MODELS = ROOT / "data" / "models" / f"train_{CFG['tag']}"
 REPORT = ROWS / f"train_{CFG['tag']}_report.md"
 LOG = ROWS / f"train_{CFG['tag']}_watch.log"
 LOCK = ROWS / f"train_{CFG['tag']}_watch.lock"
-RUN_NAME = f"qwen35_4b_lora_{CFG['tag']}"
+RUN_NAME = CFG.get("run_name", f"qwen35_4b_lora_{CFG['tag']}")
 EVERY = 300
 say = Log(LOG)
 
@@ -97,6 +102,8 @@ def write_report(run: dict, state: dict, tar: Path | None, dry: tuple[int, str] 
         lines.append(f"- downloaded: `{tar.relative_to(ROOT)}` ({tar.stat().st_size:,} bytes)")
         code, out = dry
         what = ("`kaggle_eval_adapter.py --dry-run` (nothing pushed)" if CFG["eval"] == "dry" else
+                f"Kaggle eval `kaggle_eval_9b.py --run {RUN_NAME}` (untuned 9B + tuned 9B, metrics_table inside)"
+                if CFG["eval"] == "kaggle9b" else
                 f"Kaggle eval `kaggle_eval_adapter.py --run {RUN_NAME}` + metrics_table.py")
         lines += [f"- {what}: exit {code} ({'OK' if code == 0 else 'FAILED'})", "", "```", out.strip()[-6000:], "```"]
     lines += ["", "## Full run record (API)", "", "```json", json.dumps(run, indent=1, ensure_ascii=False), "```", ""]
@@ -127,12 +134,15 @@ def main() -> int:
             tar.write_bytes(data)
             say(f"downloaded {tar.name} ({len(data):,} bytes)")
             args = ["--dry-run"] if CFG["eval"] == "dry" else ["--run", RUN_NAME]
-            say(f"step 2: kaggle_eval_adapter.py {' '.join(args)} (a Kaggle eval can take hours)")
-            p = subprocess.run([sys.executable, str(ROOT / "scripts" / "kaggle_eval_adapter.py"), "--tar", str(tar),
+            script = "kaggle_eval_9b.py" if CFG["eval"] == "kaggle9b" else "kaggle_eval_adapter.py"
+            say(f"step 2: {script} {' '.join(args)} (a Kaggle eval can take hours)")
+            p = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--tar", str(tar),
                                 *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                                errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
             out = p.stdout + p.stderr
             say(f"step 2 exit {p.returncode}")
+            if CFG["eval"] == "kaggle9b" and p.returncode == 3:
+                say("step 2 STOPPED: 9B does not fit or failed twice (owner: stop and tell me); see the report")
             if CFG["eval"] == "kaggle" and p.returncode == 0:
                 t = subprocess.run([sys.executable, str(ROOT / "scripts" / "metrics_table.py")], cwd=ROOT,
                                    capture_output=True, text=True, encoding="utf-8", errors="replace",

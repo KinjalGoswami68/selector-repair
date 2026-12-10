@@ -99,13 +99,14 @@ def check_adapter_tar(path: Path, base: str = BASE) -> dict[str, bytes]:
 # ------------------------------------------------------------------ 2. package
 
 def package(files: dict[str, bytes], run: str, tar_name: str, user: str = USER, out: Path = PKG,
-            slug: str = ADAPTER_SLUG, extra: dict | None = None, title: str = "selector-repair adapter v1 (private)") -> dict:
+            slug: str = ADAPTER_SLUG, extra: dict | None = None, title: str = "selector-repair adapter v1 (private)",
+            base: str = BASE) -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
-    cfg = {"run": run, "base_model": BASE, "source_tar": tar_name,
+    cfg = {"run": run, "base_model": base, "source_tar": tar_name,
            "sha256": {n: hashlib.sha256(d).hexdigest() for n, d in files.items()}, **(extra or {})}
     (out / "eval_config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     (out / "dataset-metadata.json").write_text(json.dumps({

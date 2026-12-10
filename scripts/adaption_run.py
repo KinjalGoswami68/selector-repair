@@ -74,6 +74,14 @@ JOBS = {
                                    "hyperparams": {"training_type": "lora"},
                                    "column_mapping": {"prompt": "original_prompt",
                                                       "completion": "original_completion"}}},
+    # owner, 10 Dec 2026: run 3 = Qwen/Qwen3.5-9B on the SAME uploaded dataset as train_v2 (no new upload), same
+    # settings. list_models (10 Dec): Qwen/Qwen3.5-9B offers sft/dpo, LoRA only.
+    "train_9b": {"file": ROWS / "train_export_v2.jsonl", "name": "selector-repair-train-v2-9b", "cap": 0.0,
+                 "processing_mode": "raw", "expect_rows": 1665, "dataset_from": "train_v2",
+                 "autoscientist": {"model": "Qwen/Qwen3.5-9B", "training_method": "instruction", "max_iterations": 3,
+                                   "hyperparams": {"training_type": "lora"},
+                                   "column_mapping": {"prompt": "original_prompt",
+                                                      "completion": "original_completion"}}},
 }
 
 
@@ -200,6 +208,14 @@ def main() -> int:
     ap.add_argument("cmd", choices=("info", "upload", "estimate", "run", "train"))
     args = ap.parse_args()
     job, st = JOBS[args.job], State(args.job)
+    if job.get("dataset_from") and not st.d.get("dataset_id"):
+        if args.cmd == "upload":
+            raise SystemExit(f"{args.job} reuses the dataset of {job['dataset_from']}: no upload")
+        src = State(job["dataset_from"]).d.get("dataset_id")
+        if not src:
+            raise SystemExit(f"{job['dataset_from']} has no uploaded dataset")
+        st.d["dataset_id"] = src
+        st.log("dataset_from", {"job": job["dataset_from"], "dataset_id": src})
     if args.cmd == "train" and ("autoscientist" not in job or not st.d.get("dataset_id")):
         raise SystemExit("train: needs a job with an autoscientist spec, uploaded first")
     if args.cmd in ("estimate", "run"):
