@@ -8,7 +8,10 @@ import tarfile
 from dataclasses import replace
 from pathlib import Path
 
-from drift.adapted import Matcher, extract_snippet, gate_row, labelled_inputs, read_table
+from selectolax.lexbor import LexborHTMLParser
+
+from drift.adapted import SIBLING_MIN_PASS, Matcher, extract_snippet, gate_row, labelled_inputs, read_table
+from drift.changes import Redesign
 from drift.prompt import to_completion, to_prompt
 from drift.schema import Row
 
@@ -143,7 +146,7 @@ def test_fake_adapted_file_end_to_end(tmp_path):
     assert rep["rejected_by_reason"] == {"duplicate_of_earlier_row": 2, "unknown_id_and_no_match": 1}
     assert rep["matched_by"] == {"id": 2, "labels": 1}
 
-    # same rows as a CSV inside a .tar.gz (the Parquet download is also a tar; Parquet itself needs pyarrow)
+    # same rows as a CSV inside a .tar.gz (the Parquet download is also a tar; see the Parquet test below)
     import csv
     c = tmp_path / "part-0.csv"
     with c.open("w", encoding="utf-8", newline="") as f:
@@ -155,3 +158,67 @@ def test_fake_adapted_file_end_to_end(tmp_path):
         tf.add(c, arcname="shards/part-0.csv")
     assert [x["id"] for x in read_table(t)] == ["r1", "r2", ""]
     assert extract_snippet(to_prompt(r1)) == SNIP
+
+
+# ---- owner, 9 Dec 2026: a CHANGED SWDE / synth gold must also pass the sibling check (same 80% rule)
+
+def sib(value: str, data_k: bool) -> Redesign:
+    attr = ' data-k="p"' if data_k else ""
+    html = (f'<html><body><div class="card"><h1 class="title">X</h1><span class="cost"{attr}>{value}</span>'
+            '<span class="mrp">$99</span></div></body></html>')
+    return Redesign(html, LexborHTMLParser(html), None, value)
+
+
+def test_changed_gold_must_pass_the_sibling_check():
+    r = replace(ROWS[0], sibling_ids=["a", "b", "c", "d", "e"], sibling_n=5, sibling_pass=1.0)
+    alt = ans("repaired", 'span[data-k="p"]')
+    four = [sib(f"${i}", data_k=i != 4) for i in range(5)]           # data-k missing on 1 of 5 -> 0.8, passes
+    new, why = gate_row(r, to_prompt(r), alt, full_page, lambda _r: four)
+    assert why == "ok" and new.sibling_pass == 0.8 and new.gold_selector == 'span[data-k="p"]'
+    three = [sib(f"${i}", data_k=i < 3) for i in range(5)]            # 3 of 5 = 0.6 < 0.8
+    assert gate_row(r, to_prompt(r), alt, full_page, lambda _r: three)[1] == "sibling_check_failed"
+    assert gate_row(r, to_prompt(r), alt, full_page, None)[1] == "siblings_unavailable"
+    assert gate_row(r, to_prompt(r), alt, full_page, lambda _r: None)[1] == "siblings_unavailable"
+    # the unchanged gold already passed this check at build time: no siblings needed
+    assert gate_row(r, to_prompt(r), to_completion(r), full_page, None)[1] == "ok"
+    # synth rows get the same rule; real Wayback rows have no siblings to check
+    s = replace(r, source="wayback_synth")
+    assert gate_row(s, to_prompt(s), alt, full_page, lambda _r: three)[1] == "sibling_check_failed"
+    w = replace(r, source="wayback")
+    assert gate_row(w, to_prompt(w), alt, full_page, None)[1] == "ok"
+
+
+def test_sibling_threshold_matches_the_build_config():
+    cfg = json.loads((Path(__file__).resolve().parent.parent / "configs" / "change_weights.json")
+                     .read_text(encoding="utf-8"))
+    assert SIBLING_MIN_PASS == cfg["sibling"]["min_pass"]
+
+
+def test_parquet_shards_in_a_tar_are_read(tmp_path):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    recs = [{"id": "r1", "prompt": to_prompt(ROWS[0]), "completion": to_completion(ROWS[0])}]
+    pq.write_table(pa.Table.from_pylist(recs), tmp_path / "part-0.parquet")
+    t = tmp_path / "adapted.tar.gz"
+    with tarfile.open(t, "w:gz") as tf:
+        tf.add(tmp_path / "part-0.parquet", arcname="data/part-0.parquet")
+    assert read_table(t) == recs
+
+
+def test_null_enhanced_prompt_falls_back_to_prompt():
+    """Real Adaption download (10 Dec 2026): with prompt_rephrase off, enhanced_prompt is null on every row."""
+    r = ROWS[0]
+    recs = [{"id": "r1", "prompt": to_prompt(r), "completion": to_completion(r), "enhanced_prompt": None,
+             "enhanced_completion": ans("repaired", 'span[data-k="p"]')}]
+    kept, rep = run(recs, ROWS, full_page, {"prompt": "enhanced_prompt", "completion": "enhanced_completion",
+                                            "id": "id"})
+    assert rep["kept"] == 1 and kept[0][0].gold_selector == 'span[data-k="p"]'
+
+
+def test_changed_gold_with_a_hashed_name_is_rejected():
+    full = FULL.replace('class="cost"', 'class="cost price__9gLfjPSjp"')
+    snip = SNIP.replace('class="cost"', 'class="cost price__9gLfjPSjp"')
+    r = replace(ROWS[0], html_snippet=snip)
+    pages = lambda _r: full
+    assert gate_row(r, to_prompt(r), ans("repaired", ".price__9gLfjPSjp"), pages)[1] == "gold_uses_hashed_name"
+    assert gate_row(r, to_prompt(r), to_completion(r), pages)[1] == "ok"

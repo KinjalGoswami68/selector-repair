@@ -3,10 +3,10 @@ r"""Gate a file downloaded from Adaption (Adaptive Data output) against OUR expo
     .venv\Scripts\python scripts\gate_adapted.py --adapted <downloaded file> [--export data\rows\train_export_v1.jsonl]
         [--name adapted_gated] [--prompt-col X] [--completion-col Y] [--id-col Z]
 
-<downloaded file>: .csv, .json, .jsonl, or the .tar.gz of Parquet shards (Parquet needs pyarrow, which is NOT
-installed in this project yet; download as jsonl or csv to avoid it). Columns are auto-detected
+<downloaded file>: .csv, .json, .jsonl, or the .tar.gz of Parquet shards (read with pyarrow, approved by the
+owner on 9 Dec 2026). Columns are auto-detected
 (prompt: enhanced_prompt > adapted_prompt > prompt > instruction; completion likewise; id: id > row_id),
-or given explicitly. The rules are in drift.adapted. Writes (data/rows/, gitignored):
+or given explicitly. The rules are in drift.adapted (a changed SWDE/synth gold must also pass the sibling check). Writes (data/rows/, gitignored):
   <name>.jsonl         kept rows in the export format: id, prompt (as returned), completion (normalised JSON),
                        metadata, gold_changed, matched_by;
   <name>_rows.jsonl    the same rows as full Row records (through write_jsonl, which re-validates);
@@ -46,29 +46,47 @@ def our_rows(export_path: Path) -> list:
     return rows
 
 
-def run(adapted: list[dict], rows: list, full_page, cols: dict) -> tuple[list, dict]:
+def row_prompt(row) -> str:
+    from drift.prompt import to_prompt
+    return to_prompt(row)
+
+
+def first_filled(rec: dict, chosen: str, fallbacks: tuple) -> str | None:
+    for col in (chosen, *fallbacks):
+        if col and rec.get(col) not in (None, ""):
+            return rec[col]
+    return None
+
+
+def run(adapted: list[dict], rows: list, full_page, cols: dict, siblings=None) -> tuple[list, dict]:
     matcher = Matcher(rows)
-    kept, reasons, how_counts, seen = [], Counter(), Counter(), set()
+    kept, reasons, how_counts, seen, per_row = [], Counter(), Counter(), set(), []
     for rec in adapted:
-        prompt = rec.get(cols["prompt"]) or ""
-        completion = rec.get(cols["completion"])
+        # per row: the chosen column, else the next filled one (enhanced_prompt is null when rephrasing is off)
+        prompt = first_filled(rec, cols["prompt"], PROMPT_COLS) or ""
+        completion = first_filled(rec, cols["completion"], COMPLETION_COLS)
         rid = rec.get(cols["id"]) if cols["id"] else None
         row, how = matcher.match(rid, prompt)
         if row is None:
             reasons[how] += 1
+            per_row.append({"id": rid, "result": how})
             continue
         if row.id in seen:
             reasons["duplicate_of_earlier_row"] += 1
+            per_row.append({"id": row.id, "result": "duplicate_of_earlier_row"})
             continue
         seen.add(row.id)
         how_counts[how] += 1
-        new, why = gate_row(row, prompt, completion, full_page)
+        new, why = gate_row(row, prompt, completion, full_page, siblings)
+        per_row.append({"id": row.id, "matched_by": how, "result": why, "case_type": row.case_type,
+                        "prompt_unchanged": prompt == row_prompt(row), "completion_returned": completion,
+                        "our_gold": row.gold_selector})
         if new is None:
             reasons[why] += 1
             continue
         kept.append((new, prompt, row, how))
     report = {"returned_rows": len(adapted), "kept": len(kept), "rejected": sum(reasons.values()),
-              "rejected_by_reason": dict(reasons.most_common()), "matched_by": dict(how_counts), "columns": cols}
+              "rejected_by_reason": dict(reasons.most_common()), "matched_by": dict(how_counts), "columns": cols, "per_row": per_row}
     return kept, report
 
 
@@ -91,8 +109,9 @@ def main() -> int:
     if not cols["prompt"] or not cols["completion"]:
         raise SystemExit(f"cannot find prompt/completion columns in {sorted(columns)}; use --prompt-col/--completion-col")
     rows = our_rows(Path(args.export))
-    full_page = FullPages(ROOT / "data" / "raw" / "swde", ROOT / "data" / "raw" / "wayback")
-    kept, report = run(adapted, rows, full_page, cols)
+    full_page = FullPages(ROOT / "data" / "raw" / "swde", ROOT / "data" / "raw" / "wayback",
+                          [ROWS / "wayback_pilot_v2_labels.jsonl"])
+    kept, report = run(adapted, rows, full_page, cols, full_page.siblings)
     report["all_columns"] = sorted(columns)
 
     out = ROWS / f"{args.name}.jsonl"
@@ -109,7 +128,7 @@ def main() -> int:
     report["gold_changed"] = sum(k[0].gold_selector != k[2].gold_selector for k in kept)
     (ROWS / f"{args.name}_report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in report.items() if k != "per_row"}, indent=2, ensure_ascii=False))
     return 0
 
 

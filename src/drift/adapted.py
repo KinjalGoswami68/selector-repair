@@ -13,7 +13,12 @@ For each returned row:
   6. rebuild the FULL page from what the row stores (SWDE: site, page_id, recipe, seed; Wayback: the cached
      new snapshot; wayback_synth: the cached snapshot + the stored recipe) and run check_gold on the returned
      selector against OUR stored true value (unique on the returned snippet AND the full page), then the full
-     drift.schema.validate on the rebuilt Row (strict gone check included).
+     drift.schema.validate on the rebuilt Row (strict gone check included);
+  7. a CHANGED gold must not use hashed-looking names (owner rule A, drift.selectors.selector_has_hashed);
+  8. owner, 9 Dec 2026: a CHANGED gold on an SWDE or wayback_synth row must also pass the sibling check
+     (the M4 rule: unique match of each sibling's own value on >= SIBLING_MIN_PASS of the row's siblings,
+     rebuilt from the stored sibling_ids and recipe). Rows with no stored siblings (real Wayback rows, and
+     synth rows built with fewer siblings) have nothing to check.
 Rejections are counted by reason code.
 """
 
@@ -29,12 +34,15 @@ from pathlib import Path
 from typing import Callable
 
 from .evaluate import parse_output
-from .judge import check_gold
+from .judge import check_gold, check_parsed
 from .schema import Row, validate
+from .selectors import page_is_styled, selector_has_hashed
 
 PROMPT_COLS = ("enhanced_prompt", "adapted_prompt", "prompt", "instruction")
 COMPLETION_COLS = ("enhanced_completion", "adapted_completion", "completion", "response")
 ID_COLS = ("id", "row_id")
+SIBLING_MIN_PASS = 0.8                 # = configs/change_weights.json sibling.min_pass (a test checks this)
+SIBLING_SOURCES = ("swde-synthetic", "wayback_synth")
 _LABELS = {"field": r"^Field:\s*(.+?)\s*$", "old_selector": r"^Old selector:\s*(.+?)\s*$",
            "last_known": r"^Last known value[^:]*:\s*(.+?)\s*$"}
 
@@ -157,12 +165,14 @@ class Matcher:
 # ------------------------------------------------------------------ full pages
 
 class FullPages:
-    """Full redesigned page for any of our rows, rebuilt from what the row stores."""
+    """Full redesigned page (and the redesigned siblings) for any of our rows, rebuilt from what the row stores."""
 
-    def __init__(self, swde_root: str | Path, wayback_cache: str | Path):
+    def __init__(self, swde_root: str | Path, wayback_cache: str | Path, synth_labels: list[str | Path] = ()):
         from .wayback import Wayback
         self.swde_root = swde_root
         self.wb = Wayback(wayback_cache, offline=True)
+        self.synth_labels = synth_labels
+        self._synth_index = None
 
     def __call__(self, row: Row) -> str | None:
         from .build import rebuild_page
@@ -176,11 +186,58 @@ class FullPages:
             return apply_recipe(html, row.last_known_value, row.recipe).html
         return html
 
+    def _synth(self) -> dict:
+        """(domain, field, page id) -> (url, new_timestamp, value), page ids as scripts/synth_wayback.py makes them."""
+        if self._synth_index is None:
+            import hashlib
+            self._synth_index = {}
+            for path in self.synth_labels:
+                for line in Path(path).read_text(encoding="utf-8").splitlines():
+                    if not line.strip():
+                        continue
+                    lab = json.loads(line)
+                    if lab.get("role") != "modern_train":
+                        continue
+                    pid = hashlib.sha1(f"{lab['url']}|{lab['new_timestamp']}".encode()).hexdigest()[:10]
+                    self._synth_index.setdefault((lab["domain"], lab["field"], pid),
+                                                 (lab["url"], lab["new_timestamp"], lab["new_text"]))
+        return self._synth_index
+
+    def siblings(self, row: Row) -> list | None:
+        """The row's siblings with its recipe applied (drift.build.rebuild_siblings), or None if any is missing."""
+        from .build import _site_data, normalise, rebuild_siblings
+        if not row.sibling_ids:
+            return []
+        if row.source == "swde-synthetic":
+            pages, values = _site_data(self.swde_root, row)
+        elif row.source == "wayback_synth":
+            pages, values = {}, {}
+            for pid in row.sibling_ids:
+                hit = self._synth().get((row.site, row.field, pid))
+                if hit is None:
+                    return None
+                status, html, _ = self.wb.snapshot(hit[1], hit[0])
+                if status != 200 or not html:
+                    return None
+                pages[pid], values[pid] = html, normalise(hit[2])
+        else:
+            return None
+        if any(p not in pages or p not in values for p in row.sibling_ids):
+            return None
+        return rebuild_siblings(pages, values, row.recipe, row.sibling_ids)
+
+
+def sibling_fraction(selector: str, siblings: list) -> float:
+    """Share of siblings where the selector extracts that page's OWN value (unique match, the gold rule)."""
+    return sum(check_parsed(selector, s.tree, s.true_value, unique=True) for s in siblings) / len(siblings)
+
 
 # ------------------------------------------------------------------ the gate
 
-def gate_row(row: Row, prompt: str, completion: str, full_page: Callable[[Row], str | None]) -> tuple[Row | None, str]:
-    """-> (row rebuilt with the returned snippet and answer, "ok") or (None, reason code)."""
+def gate_row(row: Row, prompt: str, completion: str, full_page: Callable[[Row], str | None],
+             siblings: Callable[[Row], list | None] | None = None) -> tuple[Row | None, str]:
+    """-> (row rebuilt with the returned snippet and answer, "ok") or (None, reason code).
+    `siblings(row)` gives the redesigned siblings (FullPages.siblings); needed only for a changed gold."""
     if not has_inputs(prompt, row):
         return None, "prompt_lost_inputs"
     snippet = extract_snippet(prompt)
@@ -207,6 +264,16 @@ def gate_row(row: Row, prompt: str, completion: str, full_page: Callable[[Row], 
         if not ok:
             return None, "check_gold_failed"
         new = replace(row, html_snippet=snippet, gold_status="repaired", gold_selector=sel)
+        if sel != row.gold_selector and selector_has_hashed(sel, page_is_styled(page)):
+            return None, "gold_uses_hashed_name"            # owner rule A: golds never use hashed names
+        if sel != row.gold_selector and row.source in SIBLING_SOURCES and row.sibling_ids:
+            sibs = siblings(row) if siblings else None
+            if not sibs:
+                return None, "siblings_unavailable"
+            frac = sibling_fraction(sel, sibs)
+            if frac < SIBLING_MIN_PASS:
+                return None, "sibling_check_failed"
+            new = replace(new, sibling_pass=round(frac, 4))
         errs = validate(new, page)
         if errs:
             return None, "validate:" + ",".join(errs)

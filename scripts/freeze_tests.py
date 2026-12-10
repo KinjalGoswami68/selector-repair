@@ -117,6 +117,9 @@ def main() -> int:
             "langs": dict(Counter(r.lang for r in read_jsonl(path))),
             "sites": len({r.site for r in read_jsonl(path)}),
         }
+    old = ROWS / "manifest.json"
+    if old.exists() and "derived" in json.loads(old.read_text(encoding="utf-8")):   # keep derived subsets
+        manifest["derived"] = json.loads(old.read_text(encoding="utf-8"))["derived"]
     (ROWS / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print("wrote manifest.json")
     return 0
