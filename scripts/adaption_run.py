@@ -66,6 +66,10 @@ JOBS = {
                                 # (checked 10 Dec 2026: identical to the export; "prompt" was refused with a 400)
                                 "column_mapping": {"prompt": "original_prompt",
                                                    "completion": "original_completion"}}},
+    # owner, 10 Dec 2026: training data v2 (Visualize gaps), UPLOAD ONLY. No autoscientist spec on purpose, so
+    # "train" refuses this job until the owner approves a run and the spec is added.
+    "train_v2": {"file": ROWS / "train_export_v2.jsonl", "name": "selector-repair-train-v2", "cap": 0.0,
+                 "processing_mode": "raw", "expect_rows": 1665},
 }
 
 
