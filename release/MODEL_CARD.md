@@ -83,6 +83,7 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
   which stopped after 1 of 3 allowed iterations. Its own win rate was 0.4875 against a target of 0.7. That is
   AutoScientist's metric, not ours, and the API gives no reason for the early stop. Source:
   `data/rows/train_v1_report.md`.
+  The adapter config names `togethercomputer/Qwen3.5-4B` as its base; see Data sources and licences.
 - Training data: `train_export_v1.jsonl`, 1,361 rows. By source: 1,268 synthetic SWDE redesigns, 52 real Wayback
   redesigns, 41 synthetic changes applied to cached modern pages. Case mix: 55.0% loud, 25.0% silent, 20.0% gone.
   Source: `data/rows/train_export_v1_report.json`.
@@ -153,3 +154,9 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
   License. _Owner: decide what this allows and state the licence here._
 - Real pairs: public pages from the Internet Archive's Wayback Machine. _Owner: decide the wording._
 - Base model: Qwen/Qwen3.5-4B. _Owner: copy its licence from its Hugging Face page._
+- **Base model as named by the adapter:** the adapter's `adapter_config.json` gives `base_model_name_or_path:
+  togethercomputer/Qwen3.5-4B` (AutoScientist's training copy), not `Qwen/Qwen3.5-4B`. That repository is not
+  public (Hugging Face API: 401, checked 10 Dec 2026), so we could not compare its weights with Qwen/Qwen3.5-4B.
+  Our evaluation loads the adapter on Qwen/Qwen3.5-4B. The adapter was trained on the multimodal Qwen3.5 wrapper
+  (layer names `model.language_model.layers.N`), so the eval notebook renames them to `model.layers.N`; all 256
+  LoRA tensors load and every lora_B is non-zero (run_info.json of the Kaggle eval).
