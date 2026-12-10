@@ -1,6 +1,6 @@
 {
-  "id": "kinjalgoswami12/selector-repair-qwen35-4b-beam4-v1",
-  "title": "selector repair qwen35 4b beam4 v1",
+  "id": "kinjalgoswami12/selector-repair-qwen35-4b-beam4",
+  "title": "selector repair qwen35 4b beam4",
   "code_file": "qwen35_4b_beam4_eval.ipynb",
   "language": "python",
   "kernel_type": "notebook",
@@ -10,7 +10,7 @@
   "machine_shape": "NvidiaTeslaT4",
   "dataset_sources": [
     "kinjalgoswami12/selector-repair-eval-v1",
-    "kinjalgoswami12/selector-repair-adapter-beam-v1"
+    "kinjalgoswami12/selector-repair-adapter-beam"
   ],
   "competition_sources": [],
   "kernel_sources": [],

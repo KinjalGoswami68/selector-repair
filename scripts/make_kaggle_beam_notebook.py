@@ -40,17 +40,38 @@ search with 4 beams and 4 returned answers per row (best first). Pass 1: Qwen/Qw
 eval_config.json asks for it). Pass 2: + the LoRA adapter. Outputs: `/kaggle/working/preds_beam4_<run>__<set>.jsonl`
 with `{"id", "outputs": [...]}` per row, and run_info.json."""
 
-GENERATE_OLD = """                gen = model.generate(**enc, do_sample=False, max_new_tokens=MAX_NEW_TOKENS,
+GENERATE_OLD = """            with torch.no_grad():
+                gen = model.generate(**enc, do_sample=False, max_new_tokens=MAX_NEW_TOKENS,
                                      pad_token_id=tok.pad_token_id)
             for r, g in zip(batch, gen[:, enc['input_ids'].shape[1]:]):
                 f.write(json.dumps({'id': r['id'], 'output': tok.decode(g, skip_special_tokens=True)},
                                    ensure_ascii=False) + '\\n')"""
-GENERATE_NEW = """                gen = model.generate(**enc, do_sample=False, num_beams=NUM_BEAMS, num_return_sequences=NUM_BEAMS,
-                                     max_new_tokens=MAX_NEW_TOKENS, pad_token_id=tok.pad_token_id)
-            gen = gen[:, enc['input_ids'].shape[1]:].reshape(len(batch), NUM_BEAMS, -1)
-            for r, gs in zip(batch, gen):
-                f.write(json.dumps({'id': r['id'], 'outputs': [tok.decode(g, skip_special_tokens=True) for g in gs]},
-                                   ensure_ascii=False) + '\\n')"""
+# Kaggle beam run 2 (10 Dec 2026) ran out of GPU memory on val_swde (13.41 of 14.56 GiB, in attention during the
+# beam-search prefill). Now: free the cache after every row; on OOM free it and retry the row once; if it still
+# fails, write the row with no outputs and 'error': 'oom' (verify_pick reads that as an invalid answer, so it
+# counts as a failure) and list its id in run_info.json. Decoding settings are unchanged.
+GENERATE_NEW = """            gen = None
+            for attempt in (1, 2):
+                try:
+                    with torch.no_grad():
+                        gen = model.generate(**enc, do_sample=False, num_beams=NUM_BEAMS,
+                                             num_return_sequences=NUM_BEAMS, max_new_tokens=MAX_NEW_TOKENS,
+                                             pad_token_id=tok.pad_token_id)
+                    break
+                except torch.OutOfMemoryError:
+                    gen = None
+                    torch.cuda.empty_cache()
+            if gen is None:
+                for r in batch:
+                    OOM_ROWS.append(f"{TAG}/{name}/{r['id']}")
+                    f.write(json.dumps({'id': r['id'], 'outputs': [], 'error': 'oom'}) + '\\n')
+            else:
+                gen = gen[:, enc['input_ids'].shape[1]:].reshape(len(batch), NUM_BEAMS, -1)
+                for r, gs in zip(batch, gen):
+                    f.write(json.dumps({'id': r['id'], 'outputs': [tok.decode(g, skip_special_tokens=True)
+                                                                   for g in gs]}, ensure_ascii=False) + '\\n')
+            del enc, gen
+            torch.cuda.empty_cache()"""
 
 PASSES_NEW = """TIMINGS = {}
 if EVAL_CONFIG.get('with_untuned', True):
@@ -66,9 +87,13 @@ print(TAG, TIMINGS[TAG])"""
 # (cell index, old text, new text): every old text must occur exactly once in that cell of the UNTUNED notebook
 EDITS = [
     (1, "!pip install -q -U transformers accelerate",
-     "!pip install -q transformers==5.27.0 accelerate peft\n!pip uninstall -y -q torchao"),
+     "!pip install -q transformers==5.27.0 accelerate peft\n!pip uninstall -y -q torchao\n"
+     "import os\nos.environ['PYTORCH_CUDA_ALLOC_CONF'] = 'expandable_segments:True'   # less fragmentation; before torch"),
     (1, "import torch, transformers\n", "import torch, transformers, peft\n"),
-    (2, "BATCH = 4\n", f"BATCH = 1\nNUM_BEAMS = {NUM_BEAMS}\n"),
+    (2, "BATCH = 4\n", f"BATCH = 1\nNUM_BEAMS = {NUM_BEAMS}\nOOM_ROWS = []\n"
+                       "N_GPUS = torch.cuda.device_count()\nprint('GPUs:', N_GPUS)\n"),
+    # two T4s, if the machine has them: splitting the layers over both GPUs adds memory, the arithmetic is the same
+    (4, "device_map='cuda:0')", "device_map='auto' if N_GPUS > 1 else 'cuda:0')"),
     (5, "out_path = f'/kaggle/working/preds_qwen35_4b_untuned__{name}.jsonl'",
      "out_path = f'/kaggle/working/preds_beam4_{TAG}__{name}.jsonl'"),
     (5, GENERATE_OLD, GENERATE_NEW),
@@ -84,7 +109,7 @@ info = {'model': MODEL, 'run': RUN, 'decoding': {'num_beams': NUM_BEAMS, 'num_re
         'lora_b_nonzero': LORA_B_NONZERO, 'key_mapping': KEY_MAPPING, 'lora_tensors_loaded': LORA_TENSORS_LOADED,
         'model_class': model_class, 'dtype': 'float16', 'thinking_off_supported': THINKING_OFF_SUPPORTED,
         'transformers': transformers.__version__, 'torch': torch.__version__, 'gpu': torch.cuda.get_device_name(0),
-        'timings_rows_seconds': TIMINGS, 'dataset_manifest': json.load(open(f'{DATA}/manifest.json'))}
+        'timings_rows_seconds': TIMINGS, 'oom_rows': OOM_ROWS, 'n_gpus': N_GPUS, 'dataset_manifest': json.load(open(f'{DATA}/manifest.json'))}
 json.dump(info, open('/kaggle/working/run_info.json', 'w'), indent=2)
 print(json.dumps({k: v for k, v in info.items() if k != 'dataset_manifest'}, indent=2))"""
 
