@@ -23,7 +23,11 @@ EVAL = ROOT / "data" / "eval"
 SETS = ("test_real_v1", "test_swde_v1")
 SYSTEMS = ("keep_old", "text_search", "qwen35_4b_untuned", "qwen35_4b_lora_v1", "qwen35_4b_lora_v2",
            "text_search_then_qwen35_4b_untuned", "text_search_then_qwen35_4b_lora_v1",
-           "text_search_then_qwen35_4b_lora_v2")
+           "text_search_then_qwen35_4b_lora_v2",
+           # verify-and-pick (locked 10 Dec 2026): top-4 beams, first unique non-empty match on the full page
+           "qwen35_4b_untuned_verify", "qwen35_4b_lora_v1_verify", "text_search_then_qwen35_4b_lora_v1_verify",
+           "qwen35_4b_lora_v2_verify", "text_search_then_qwen35_4b_lora_v2_verify")
+PICK_STATS = ("qwen35_4b_untuned", "qwen35_4b_lora_v1", "qwen35_4b_lora_v2")
 
 
 def load(system: str, test: str) -> dict | None:
@@ -62,6 +66,15 @@ def tables(systems) -> str:
                 "|" + "---|" * (len(langs) + 1)]
         for s, r in res.items():
             out.append(f"| {s} | " + " | ".join(cell(r["by_lang"].get(lang)) if r else "n/a" for lang in langs) + " |")
+        out.append("")
+    stats = {m: json.loads(p.read_text(encoding="utf-8")) for m in PICK_STATS
+             if (p := EVAL / f"{m}_verify_pick_stats.json").exists()}
+    if stats:
+        out += ["## verify-and-pick: how often the pick was NOT the top beam", "",
+                "| model | " + " | ".join(SETS) + " |", "|" + "---|" * (len(SETS) + 1)]
+        for m, st in stats.items():
+            out.append(f"| {m} | " + " | ".join(f"{st[t]['pick_not_top']}/{st[t]['rows']}" if t in st else "n/a"
+                                                for t in SETS) + " |")
         out.append("")
     return "\n".join(out)
 

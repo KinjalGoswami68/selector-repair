@@ -139,6 +139,13 @@ def main() -> int:
                                    env={**os.environ, "PYTHONIOENCODING": "utf-8"})
                 out += "\n\n" + t.stdout + t.stderr
                 say(f"metrics_table exit {t.returncode} -> data/eval/locked_metrics.md")
+                # owner, 10 Dec 2026: when v2's adapter exists, also run the verify-and-pick beam eval for it
+                say("step 3: kaggle_beam_eval.py (verify-and-pick, top-4 beams; can take hours)")
+                b = subprocess.run([sys.executable, str(ROOT / "scripts" / "kaggle_beam_eval.py"), "--tar", str(tar),
+                                    "--run", RUN_NAME, "--no-untuned"], cwd=ROOT, capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                out += f"\n\n## verify-and-pick beam eval: exit {b.returncode}\n" + (b.stdout + b.stderr)[-4000:]
+                say(f"step 3 exit {b.returncode}")
             dry = (p.returncode, out)
         write_report(run, state, tar, dry)
         say("done")

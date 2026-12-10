@@ -50,9 +50,9 @@ def make_prompt(html: str, field: str, old_selector: str, last_known_value: str,
     return build_prompt(field, old_selector, returned, last_known_value, snippet)
 
 
-def verify(selector: str, html: str) -> tuple[bool, str, str | None]:
-    """-> (verified, reason, value). Unique, non-empty match on the full page."""
-    tree = LexborHTMLParser(html)
+def verify(selector: str, html) -> tuple[bool, str, str | None]:
+    """-> (verified, reason, value). Unique, non-empty match on the full page (html text or a parsed tree)."""
+    tree = html if isinstance(html, LexborHTMLParser) else LexborHTMLParser(html)
     try:
         nodes = tree.css(selector)
     except Exception:
@@ -67,17 +67,52 @@ def verify(selector: str, html: str) -> tuple[bool, str, str | None]:
     return True, "selector matches exactly one element with text", value
 
 
-def heal(html: str, field: str, old_selector: str, last_known_value: str, model_fn: Callable[[str], str],
+def pick(replies: list[str], html) -> dict:
+    """The verify-and-pick rule (owner, 10 Dec 2026, locked in the project notes). replies = the model's answers in rank order
+    (beam order). If the TOP answer is gone -> gone. Otherwise the FIRST answer that parses as a repaired selector and
+    verifies (valid CSS, exactly one element, non-empty text on the full page). If none does, the top answer as it is.
+    Only the page is read. -> {"index", "pred" (parsed dict or None), "parse", "verified", "reason", "value"}."""
+    if not replies:
+        raise ValueError("no candidates")
+    tree = html if isinstance(html, LexborHTMLParser) else LexborHTMLParser(html)
+    parsed = [parse_output(r if isinstance(r, str) else "") for r in replies]
+    top, top_why = parsed[0]
+    if top is not None and top["status"] == "gone":
+        return {"index": 0, "pred": top, "parse": top_why, "verified": False,
+                "reason": "top answer is gone; a page cannot prove absence, so this is not verified", "value": None}
+    for i, (pred, why) in enumerate(parsed):
+        if pred is None or pred["status"] != "repaired" or not pred.get("selector"):
+            continue
+        ok, reason, value = verify(pred["selector"], tree)
+        if ok:
+            return {"index": i, "pred": pred, "parse": why, "verified": True, "reason": reason, "value": value}
+    if top is None:
+        return {"index": 0, "pred": None, "parse": top_why, "verified": False,
+                "reason": f"no candidate verified; top answer is not a valid answer ({top_why})", "value": None}
+    ok, reason, value = verify(top["selector"], tree)
+    return {"index": 0, "pred": top, "parse": top_why, "verified": ok,
+            "reason": f"no candidate verified; top answer kept: {reason}", "value": value}
+
+
+def heal(html: str, field: str, old_selector: str, last_known_value: str, model_fn: Callable[[str], str | list[str]],
          budget_chars: int = BUDGET_CHARS) -> dict:
+    """model_fn returns one reply, or a LIST of replies in rank order (e.g. 4 beams): then the verify-and-pick rule
+    (pick) chooses. The result also carries "candidate_index" (which reply was used) and "candidates"."""
     prompt = make_prompt(html, field, old_selector, last_known_value, budget_chars)
     reply = model_fn(prompt)
-    pred, why = parse_output(reply if isinstance(reply, str) else "")
+    replies = list(reply) if isinstance(reply, (list, tuple)) else [reply]
+    if not replies:
+        replies = [""]
+    r = pick(replies, html)
+    pred = r["pred"]
+    base = {"candidate_index": r["index"], "candidates": len(replies)}
     if pred is None:
         return {"status": "invalid_output", "selector": None, "verified": False,
-                "reason": f"model reply is not a valid answer ({why})", "value": None}
+                "reason": f"model reply is not a valid answer ({r['parse']})", "value": None, **base}
     if pred["status"] == "gone":
         return {"status": "gone", "selector": None, "verified": False,
                 "reason": "model says the field is gone; a page cannot prove absence, so this is not verified",
-                "value": None}
-    ok, reason, value = verify(pred["selector"], html)
-    return {"status": "repaired", "selector": pred["selector"], "verified": ok, "reason": reason, "value": value}
+                "value": None, **base}
+    reason = r["reason"].removeprefix("no candidate verified; top answer kept: ") if len(replies) == 1 else r["reason"]
+    return {"status": "repaired", "selector": pred["selector"], "verified": r["verified"], "reason": reason,
+            "value": r["value"], **base}

@@ -98,17 +98,18 @@ def check_adapter_tar(path: Path, base: str = BASE) -> dict[str, bytes]:
 
 # ------------------------------------------------------------------ 2. package
 
-def package(files: dict[str, bytes], run: str, tar_name: str, user: str = USER, out: Path = PKG) -> dict:
+def package(files: dict[str, bytes], run: str, tar_name: str, user: str = USER, out: Path = PKG,
+            slug: str = ADAPTER_SLUG, extra: dict | None = None, title: str = "selector-repair adapter v1 (private)") -> dict:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
     cfg = {"run": run, "base_model": BASE, "source_tar": tar_name,
-           "sha256": {n: hashlib.sha256(d).hexdigest() for n, d in files.items()}}
+           "sha256": {n: hashlib.sha256(d).hexdigest() for n, d in files.items()}, **(extra or {})}
     (out / "eval_config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     (out / "dataset-metadata.json").write_text(json.dumps({
-        "title": "selector-repair adapter v1 (private)", "id": f"{user}/{ADAPTER_SLUG}",
+        "title": title, "id": f"{user}/{slug}",
         "licenses": [{"name": "unknown"}]}, indent=2) + "\n", encoding="utf-8")
     return cfg
 
@@ -124,22 +125,22 @@ def kaggle(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return p
 
 
-def push_dataset(run: str) -> None:
-    p = kaggle("datasets", "version", "-p", str(PKG), "-m", f"adapter for {run}", check=False)
+def push_dataset(run: str, pkg: Path = PKG, slug: str = ADAPTER_SLUG) -> None:
+    p = kaggle("datasets", "version", "-p", str(pkg), "-m", f"adapter for {run}", check=False)
     if p.returncode != 0 or "not found" in (p.stdout + p.stderr).lower():
-        kaggle("datasets", "create", "-p", str(PKG))          # private by default
+        kaggle("datasets", "create", "-p", str(pkg))          # private by default
     for _ in range(60):
-        s = kaggle("datasets", "status", f"{USER}/{ADAPTER_SLUG}", check=False)
+        s = kaggle("datasets", "status", f"{USER}/{slug}", check=False)
         if "ready" in s.stdout.lower():
             return
         time.sleep(30)
     raise SystemExit("adapter dataset not ready after 30 min")
 
 
-def wait_kernel(max_hours: float = 4.0) -> str:
+def wait_kernel(max_hours: float = 4.0, slug: str = KERNEL_SLUG) -> str:
     end = time.time() + max_hours * 3600
     while time.time() < end:
-        s = kaggle("kernels", "status", f"{USER}/{KERNEL_SLUG}", check=False).stdout.lower()
+        s = kaggle("kernels", "status", f"{USER}/{slug}", check=False).stdout.lower()
         for word in ("complete", "error", "cancel"):
             if word in s:
                 return word

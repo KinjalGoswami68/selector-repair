@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from drift.heal import heal, make_prompt
+from drift.heal import heal, make_prompt, pick
 from drift.prompt import build_prompt, to_prompt
 from drift.schema import Row
 
@@ -32,7 +32,8 @@ def answer(sel):
 def test_verified_unique_selector_returns_its_value():
     r = heal(PAGE, "price", "span.price", "$20", model(answer("span.cost")))
     assert r == {"status": "repaired", "selector": "span.cost", "verified": True,
-                 "reason": "selector matches exactly one element with text", "value": "$25"}
+                 "reason": "selector matches exactly one element with text", "value": "$25",
+                 "candidate_index": 0, "candidates": 1}
 
 
 def test_unverified_cases_say_why():
@@ -79,3 +80,39 @@ def test_example_runs():
     out = subprocess.run([sys.executable, str(ROOT / "examples" / "heal_example.py")], capture_output=True,
                          text=True, check=True).stdout
     assert "'verified': True" in out and "'value': '$25'" in out
+
+
+GONE = json.dumps({"status": "gone", "selector": None})
+
+
+def test_pick_first_verified_candidate_in_beam_order():
+    r = heal(PAGE, "price", "span.price", "$20", model([answer(".mrp"), answer("span.nope"), answer(".cost"),
+                                                        answer("h1")]))
+    assert (r["selector"], r["verified"], r["value"], r["candidate_index"], r["candidates"]) == (".cost", True, "$25", 2, 4)
+
+
+def test_pick_top_gone_wins_even_if_others_verify():
+    r = heal(PAGE, "price", "span.price", "$20", model([GONE, answer(".cost")]))
+    assert r["status"] == "gone" and r["candidate_index"] == 0 and not r["verified"]
+
+
+def test_pick_gone_lower_down_is_skipped():
+    r = pick([answer(".mrp"), GONE, answer("h1.title")], PAGE)
+    assert r["index"] == 2 and r["value"] == "Blue Shirt"
+
+
+def test_pick_falls_back_to_top_answer_when_none_verifies():
+    r = pick([answer(".mrp"), "not json", answer(".tag"), answer("div[")], PAGE)
+    assert r["index"] == 0 and r["pred"]["selector"] == ".mrp" and not r["verified"]
+    assert "2 elements" in r["reason"]
+
+
+def test_pick_skips_an_invalid_top_answer_and_keeps_it_if_nothing_verifies():
+    assert pick(["garbage", answer(".cost")], PAGE)["index"] == 1
+    r = heal(PAGE, "price", "span.price", "$20", model(["garbage", answer(".mrp")]))
+    assert r["status"] == "invalid_output" and r["candidate_index"] == 0
+
+
+def test_pick_reads_only_the_page():
+    import inspect
+    assert list(inspect.signature(pick).parameters) == ["replies", "html"]
