@@ -56,14 +56,35 @@ print('adapter folder:', ADAPTER, os.listdir(ADAPTER))
 print('run:', RUN, '| peft_type:', ADAPTER_CONFIG.get('peft_type'), '| r:', ADAPTER_CONFIG.get('r'),
       '| target_modules:', ADAPTER_CONFIG.get('target_modules'))"""
 
-LOAD_ADAPTER = """from peft import PeftModel
+# Run 2 (10 Dec 2026) loaded 0 of 256 tensors: AutoScientist trained on the multimodal Qwen3.5 wrapper, whose text
+# layers are named model.language_model.layers.N, while AutoModelForCausalLM (the untuned run's class, kept) names
+# them model.layers.N. So: let peft build the LoRA modules, then load the file ourselves under the ONE name mapping
+# that matches every tensor, and stop unless all tensors land and every lora_B is non-zero.
+LOAD_ADAPTER = """from peft import PeftModel, set_peft_model_state_dict
+from safetensors.torch import load_file
 model = PeftModel.from_pretrained(model, ADAPTER)
+want = {n.replace('.default', '') for n in model.state_dict() if 'lora_' in n}
+raw = load_file(os.path.join(ADAPTER, 'adapter_model.safetensors'))
+KEY_MAPPING = None
+for old, new in (('', ''), ('model.language_model.', 'model.')):
+    mapped = {k.replace(old, new) if old else k: v for k, v in raw.items()}
+    if set(mapped) == want:
+        KEY_MAPPING = (old, new)
+        break
+if KEY_MAPPING is None:
+    raise SystemExit(f'adapter names do not match the model: e.g. file {sorted(raw)[:2]} vs model {sorted(want)[:2]}')
+res = set_peft_model_state_dict(model, mapped)
+bad = [k for k in getattr(res, 'unexpected_keys', []) if 'lora_' in k]
+if bad:
+    raise SystemExit(f'unexpected adapter keys: {bad[:3]}')
 lora_b = [p for n, p in model.named_parameters() if 'lora_B' in n]
 LORA_MODULES = len(lora_b)
 LORA_B_NONZERO = sum(int(p.detach().abs().sum().item() > 0) for p in lora_b)
-print('LoRA B matrices:', LORA_MODULES, 'non-zero:', LORA_B_NONZERO)
-if LORA_MODULES == 0 or LORA_B_NONZERO == 0:
-    raise SystemExit('no LoRA weights were loaded into the model (names do not match?): stopping')
+LORA_TENSORS_LOADED = len(mapped)
+print('key mapping:', KEY_MAPPING, '| tensors loaded:', LORA_TENSORS_LOADED, '| LoRA B matrices:', LORA_MODULES,
+      'non-zero:', LORA_B_NONZERO)
+if LORA_MODULES == 0 or LORA_B_NONZERO != LORA_MODULES or LORA_TENSORS_LOADED != 2 * LORA_MODULES:
+    raise SystemExit('the LoRA weights were not all loaded into the model: stopping')
 model.eval()"""
 
 # (cell index, old text, new text): every old text must occur exactly once in that cell
@@ -83,7 +104,8 @@ EDITS = [
      "       for f in ('adapter_config.json', 'adapter_model.safetensors')}\n"
      "info = {'model': MODEL, 'run': RUN, 'adapter_config': ADAPTER_CONFIG, 'adapter_sha256': sha,\n"
      "        'eval_config': EVAL_CONFIG, 'peft': peft.__version__, 'lora_modules': LORA_MODULES,\n"
-     "        'lora_b_nonzero': LORA_B_NONZERO, "),
+     "        'lora_b_nonzero': LORA_B_NONZERO, 'key_mapping': KEY_MAPPING,\n"
+     "        'lora_tensors_loaded': LORA_TENSORS_LOADED, "),
 ]
 
 

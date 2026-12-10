@@ -72,9 +72,17 @@ def real_model_fn():
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
     base, adapter = "Qwen/Qwen3.5-4B", os.environ.get("SELECTOR_REPAIR_ADAPTER", "OWNER/selector-repair-qwen35-4b-lora")
+    from huggingface_hub import hf_hub_download
+    from peft import set_peft_model_state_dict
+    from safetensors.torch import load_file
     tok = AutoTokenizer.from_pretrained(base)
     model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float16,
-                                                                           device_map="auto"), adapter).eval()
+                                                                           device_map="auto"), adapter)
+    # the adapter was trained on the multimodal wrapper (model.language_model.layers.N); the causal-LM class
+    # names the same layers model.layers.N (found on the Kaggle eval, 10 Dec 2026)
+    raw = load_file(hf_hub_download(adapter, "adapter_model.safetensors"))
+    set_peft_model_state_dict(model, {k.replace("model.language_model.", "model."): v for k, v in raw.items()})
+    model.eval()
 
     def model_fn(prompt: str) -> str:
         text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
