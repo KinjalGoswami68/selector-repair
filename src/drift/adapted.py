@@ -20,6 +20,11 @@ For each returned row:
      rebuilt from the stored sibling_ids and recipe). Rows with no stored siblings (real Wayback rows, and
      synth rows built with fewer siblings) have nothing to check.
 Rejections are counted by reason code.
+
+Mode "ours" (owner, 10 Dec 2026: train on OUR golds, never Adaption's): `gate_ours` takes Adaption's returned
+PROMPT and keeps OUR completion. The prompt must still hold the three inputs, its snippet must be byte-identical
+to ours (else snippet_changed), and our gold must pass the full gate on it (check_gold on that snippet and the
+rebuilt page, then validate). gate_row (mode "theirs") stays for scoring Adaption's own answers.
 """
 
 from __future__ import annotations
@@ -283,3 +288,16 @@ def gate_row(row: Row, prompt: str, completion: str, full_page: Callable[[Row], 
     if errs:
         return None, "validate:" + ",".join(errs)
     return new, "ok"
+
+
+def gate_ours(row: Row, prompt: str, full_page: Callable[[Row], str | None]) -> tuple[Row | None, str]:
+    """Mode "ours": Adaption's returned prompt + OUR completion -> (row, "ok") or (None, reason code)."""
+    from .prompt import to_completion
+    if not has_inputs(prompt, row):
+        return None, "prompt_lost_inputs"
+    snippet = extract_snippet(prompt)
+    if snippet is None:
+        return None, "snippet_not_found"
+    if snippet != row.html_snippet:
+        return None, "snippet_changed"
+    return gate_row(row, prompt, to_completion(row), full_page)

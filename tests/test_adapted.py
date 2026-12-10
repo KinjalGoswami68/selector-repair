@@ -222,3 +222,39 @@ def test_changed_gold_with_a_hashed_name_is_rejected():
     pages = lambda _r: full
     assert gate_row(r, to_prompt(r), ans("repaired", ".price__9gLfjPSjp"), pages)[1] == "gold_uses_hashed_name"
     assert gate_row(r, to_prompt(r), to_completion(r), pages)[1] == "ok"
+
+
+# ---- mode "ours" (owner, 10 Dec 2026): Adaption's returned PROMPT, OUR completion
+
+def test_mode_ours_keeps_our_gold_on_a_reworded_prompt():
+    from drift.adapted import gate_ours
+    r = ROWS[0]
+    p = to_prompt(r).replace("You repair broken web-scraper CSS selectors after a website redesign.",
+                             "Fix the CSS selector below; the site was redesigned.")
+    new, why = gate_ours(r, p, full_page)
+    assert why == "ok" and new.gold_selector == r.gold_selector
+    g = ROWS[2]
+    assert gate_ours(g, to_prompt(g), full_page)[1] == "ok"
+
+
+def test_mode_ours_rejects_any_snippet_change_and_lost_inputs():
+    from drift.adapted import gate_ours
+    r = ROWS[0]
+    p = to_prompt(r)
+    # even a harmless-looking edit that our gold would survive is rejected: the snippet must be byte-identical
+    assert gate_ours(r, p.replace('<span class="mrp">$40</span>', '<span class="mrp">$40 </span>'), full_page)[1] \
+        == "snippet_changed"
+    assert gate_ours(r, p.replace("</html>", ""), full_page)[1] == "snippet_not_found"
+    assert gate_ours(r, p.replace("Old selector: span.price", "Old selector: span.cost"), full_page)[1] \
+        == "prompt_lost_inputs"
+
+
+def test_run_mode_ours_ignores_adaptions_completion():
+    r1, r2, r3 = ROWS
+    recs = [{"id": "r1", "prompt": to_prompt(r1).replace("You repair", "You fix"),
+             "completion": ans("repaired", "span.nothing")},                     # their answer is wrong...
+            {"id": "r3", "prompt": to_prompt(r3), "completion": ans("repaired", "h1.title")}]
+    kept, rep = run(recs, ROWS, full_page, {"prompt": "prompt", "completion": "completion", "id": "id"},
+                    mode="ours")
+    assert [k[0].gold_selector for k in kept] == ["span.cost", None]          # ...but ours is kept
+    assert rep["prompts_reworded"] == 1 and rep["mode"] == "ours"

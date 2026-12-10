@@ -26,10 +26,11 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from drift.adapted import (COMPLETION_COLS, ID_COLS, PROMPT_COLS, FullPages, Matcher, gate_row,  # noqa: E402
-                           pick_col, read_table)
+from drift.adapted import (COMPLETION_COLS, ID_COLS, PROMPT_COLS, FullPages, Matcher, gate_ours,  # noqa: E402
+                           gate_row, pick_col, read_table)
 from drift.console import utf8_stdout  # noqa: E402
 from drift.evaluate import value_changed  # noqa: E402
+from drift.prompt import to_completion  # noqa: E402
 from drift.schema import write_jsonl  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
@@ -58,7 +59,8 @@ def first_filled(rec: dict, chosen: str, fallbacks: tuple) -> str | None:
     return None
 
 
-def run(adapted: list[dict], rows: list, full_page, cols: dict, siblings=None) -> tuple[list, dict]:
+def run(adapted: list[dict], rows: list, full_page, cols: dict, siblings=None, mode: str = "theirs") -> tuple[list, dict]:
+    """mode "theirs": Adaption's prompt AND completion (statistics); mode "ours": Adaption's prompt, OUR completion."""
     matcher = Matcher(rows)
     kept, reasons, how_counts, seen, per_row = [], Counter(), Counter(), set(), []
     for rec in adapted:
@@ -77,16 +79,22 @@ def run(adapted: list[dict], rows: list, full_page, cols: dict, siblings=None) -
             continue
         seen.add(row.id)
         how_counts[how] += 1
-        new, why = gate_row(row, prompt, completion, full_page, siblings)
+        if mode == "ours":
+            new, why = gate_ours(row, prompt, full_page)
+        else:
+            new, why = gate_row(row, prompt, completion, full_page, siblings)
         per_row.append({"id": row.id, "matched_by": how, "result": why, "case_type": row.case_type,
-                        "prompt_unchanged": prompt == row_prompt(row), "completion_returned": completion,
-                        "our_gold": row.gold_selector})
+                        "source": row.source, "prompt_unchanged": prompt == row_prompt(row),
+                        "completion_returned": completion, "our_gold": row.gold_selector})
         if new is None:
             reasons[why] += 1
             continue
         kept.append((new, prompt, row, how))
+    reworded = sum(not r.get("prompt_unchanged", True) for r in per_row)
     report = {"returned_rows": len(adapted), "kept": len(kept), "rejected": sum(reasons.values()),
-              "rejected_by_reason": dict(reasons.most_common()), "matched_by": dict(how_counts), "columns": cols, "per_row": per_row}
+              "rejected_by_reason": dict(reasons.most_common()), "matched_by": dict(how_counts), "columns": cols, "mode": mode,
+              "prompts_reworded": reworded, "prompts_reworded_kept": sum(k[1] != row_prompt(k[2]) for k in kept),
+              "per_row": per_row}
     return kept, report
 
 
@@ -99,6 +107,9 @@ def main() -> int:
     ap.add_argument("--prompt-col")
     ap.add_argument("--completion-col")
     ap.add_argument("--id-col")
+    ap.add_argument("--mode", choices=("theirs", "ours"), default="theirs",
+                    help="ours = Adaption's prompt + OUR completion (training file); theirs = score Adaption's answers")
+    ap.add_argument("--out", help="path of the kept-rows file (default data/rows/<name>.jsonl)")
     args = ap.parse_args()
 
     adapted = read_table(args.adapted)
@@ -111,18 +122,19 @@ def main() -> int:
     rows = our_rows(Path(args.export))
     full_page = FullPages(ROOT / "data" / "raw" / "swde", ROOT / "data" / "raw" / "wayback",
                           [ROWS / "wayback_pilot_v2_labels.jsonl"])
-    kept, report = run(adapted, rows, full_page, cols, full_page.siblings)
+    kept, report = run(adapted, rows, full_page, cols, full_page.siblings, args.mode)
     report["all_columns"] = sorted(columns)
 
-    out = ROWS / f"{args.name}.jsonl"
+    out = Path(args.out) if args.out else ROWS / f"{args.name}.jsonl"
     with out.open("w", encoding="utf-8", newline="\n") as f:
         for new, prompt, old, how in kept:
             f.write(json.dumps({
                 "id": new.id, "prompt": prompt,
-                "completion": json.dumps({"status": new.gold_status, "selector": new.gold_selector}, ensure_ascii=False),
+                "completion": to_completion(new),          # mode ours: identical to our export completion
                 "source": new.source, "site": new.site, "lang": new.lang, "field": new.field,
                 "case_type": new.case_type, "value_changed": value_changed(new),
                 "old_selector_style": new.old_selector_style, "gold_changed": new.gold_selector != old.gold_selector,
+                "prompt_reworded": prompt != row_prompt(old), "template_version": f"adapted:{args.name}:{args.mode}",
                 "matched_by": how}, ensure_ascii=False) + "\n")
     write_jsonl([k[0] for k in kept], ROWS / f"{args.name}_rows.jsonl")
     report["gold_changed"] = sum(k[0].gold_selector != k[2].gold_selector for k in kept)
