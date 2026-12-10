@@ -49,6 +49,9 @@ current value; on a gone row only a "gone" answer passes.
 | text search, then untuned Qwen | 143/169 (84.6%) | 27/32 | 140/161 | 3/8 |
 | text search, then LoRA v1 | 136/169 (80.5%) | 20/32 | 133/161 | 3/8 |
 | **text search, then LoRA v2** | **140/169 (82.8%)** | 24/32 | 137/161 | 3/8 |
+| Qwen3.5-4B, untuned + verify-and-pick | 147/169 (87.0%) | 26/32 | 140/161 | 7/8 |
+| **LoRA v2 + verify-and-pick (shipped setting)** | **148/169 (87.6%)** | 26/32 | 147/161 | 1/8 |
+| text search, then LoRA v2 + verify-and-pick | 142/169 (84.0%) | 26/32 | 139/161 | 3/8 |
 
 **test_swde_v1** (327 synthetic redesigns of 16 SWDE sites never seen in training; English)
 
@@ -62,6 +65,9 @@ current value; on a gone row only a "gone" answer passes.
 | text search, then untuned Qwen | 189/327 (57.8%) | 69/159 | 121/180 | 43/78 | 25/69 | 0.64 |
 | text search, then LoRA v1 | 203/327 (62.1%) | 74/159 | 120/180 | 49/78 | 34/69 | 0.51 |
 | **text search, then LoRA v2** | **246/327 (75.2%)** | 87/159 | 127/180 | 55/78 | 64/69 | 0.07 |
+| Qwen3.5-4B, untuned + verify-and-pick | 181/327 (55.4%) | 71/159 | 111/180 | 31/78 | 39/69 | 0.43 |
+| **LoRA v2 + verify-and-pick (shipped setting)** | **247/327 (75.5%)** | 98/159 | 133/180 | 49/78 | 65/69 | 0.06 |
+| text search, then LoRA v2 + verify-and-pick | 256/327 (78.3%) | 97/159 | 136/180 | 56/78 | 64/69 | 0.07 |
 
 Accuracy by language (test_real_v1)
 
@@ -74,6 +80,15 @@ Accuracy by language (test_real_v1)
 | text search, then untuned Qwen | 61 | 25 | 31 | 14 | 12 |
 | text search, then LoRA v1 | 61 | 18 | 31 | 14 | 12 |
 | text search, then LoRA v2 | 61 | 22 | 31 | 14 | 12 |
+| untuned + verify-and-pick | 62 | **30** | 30 | 13 | 12 |
+| LoRA v2 + verify-and-pick | 68 | 23 | 31 | 14 | 12 |
+| text search, then LoRA v2 + verify-and-pick | 61 | 24 | 31 | 14 | 12 |
+
+Verify-and-pick rows: the model's top 4 beams (4 beams, 4 returned, greedy, max 128 new tokens, same prompt), then
+the locked pick rule (`scripts/verify_pick.py`, `drift.heal.pick`). The pick was not the top answer on 11 of 169
+test_real rows and 44 of 327 test_swde rows for v2 (`data/eval/qwen35_4b_lora_v2_verify_pick_stats.json`). The
+combined row's cutoff was tuned on val (0.90). On real redesigns untuned + verify (147) and v2 + verify (148) are 1
+row apart; German is best with the untuned model + verify (30/36).
 
 On test_real_v1 the v2 model alone (144) beats "text search, then v2" (140); on test_swde_v1 the combined system is
 best (246). Both are reported; neither result was used to choose anything.
@@ -88,20 +103,38 @@ printed with `scripts/metrics_table.py` (written to `data/eval/locked_metrics.md
 
 ## How to use it
 
-`drift.heal.heal()` builds the same prompt the model was trained on, calls your model, and then checks the answer
-on the full page before you trust it.
+`drift.heal.heal()` builds the same prompt the model was trained on, calls your model, and then checks the answers
+on the full page before you trust them.
+
+Use it with **verify-and-pick**: ask the model for its top 4 answers (beam search) and let `heal()` choose. If the
+top answer says "gone", the result is gone. Otherwise `heal()` takes the first answer that is valid CSS and matches
+exactly one element with non-empty text on the full page; if none does, it keeps the top answer, marked not
+verified. It reads only the page, never the true value. This is the shipped setting because v2 + verify beat v2
+alone on combined val (137/163 against 113/163; rule fixed on 10 Dec 2026, see Results for the test rows).
 
 ```python
 from drift.heal import heal
 
-def model_fn(prompt: str) -> str:
-    ...  # call the model (transformers + peft, an API, anything): prompt text in, reply text out
+def model_fn(prompt: str) -> list[str]:
+    text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
+                                   add_generation_prompt=True, enable_thinking=False)
+    ids = tok(text, return_tensors="pt").to(model.device)
+    out = model.generate(**ids, do_sample=False, num_beams=4, num_return_sequences=4, max_new_tokens=128,
+                         pad_token_id=tok.pad_token_id)
+    n = ids["input_ids"].shape[1]
+    return [tok.decode(seq[n:], skip_special_tokens=True) for seq in out]   # 4 replies, best first
 
 result = heal(new_page_html, "price", "span.price", "$25.00", model_fn)
-# {"status": "repaired" | "gone" | "invalid_output", "selector": ..., "verified": bool, "reason": ..., "value": ...}
+# {"status": "repaired" | "gone" | "invalid_output", "selector": ..., "verified": bool, "reason": ..., "value": ...,
+#  "candidate_index": which of the 4 answers was used (0 = top), "candidates": 4}
 if result["verified"]:
     price = result["value"]
 ```
+
+`tok` and `model` are Qwen/Qwen3.5-4B with this adapter loaded (transformers + peft; the adapter's layer names need
+the `model.language_model.` -> `model.` rename, see `demo/logic.py`). A `model_fn` that returns one string also
+works: then there is nothing to pick from and the single answer is checked as before. A complete runnable version
+is `demo/logic.py` (`make_beam_model_fn`).
 
 Prompt and output format: one user message (`drift.prompt`, template v1) with the field, old selector, what it
 returns now, the last known value and a pruned HTML snippet of at most 6,000 characters. The answer is JSON only:

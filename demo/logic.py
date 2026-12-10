@@ -5,6 +5,11 @@ it answers with a simple text search (the selector of the unique element whose t
 else "gone"), and the UI labels its answers as such. heal() still checks every answer on the full page.
 The real model is only built when SELECTOR_REPAIR_MODEL=1 is set (e.g. on a GPU Space); nothing here downloads
 weights otherwise.
+
+Verify-and-pick (shipped rule, owner 10 Dec 2026: v2 + verify beat v2 alone on combined val, 137 vs 113 of 163):
+the real model returns its top 4 answers (beam search, 4 beams, 4 returned, greedy, max 128 new tokens, thinking off)
+and heal() picks the first one that matches exactly one element with non-empty text on the page (drift.heal.pick).
+The fake model also returns a ranked list, so the demo shows the pick working.
 """
 
 from __future__ import annotations
@@ -50,19 +55,49 @@ def _css_path(node) -> str:
     return " > ".join(["body"] + parts[::-1])
 
 
+NUM_BEAMS = 4          # the locked verify-and-pick rule: 4 beams, 4 returned
+MAX_NEW_TOKENS = 128
+
+
+def _answer(selector: str | None) -> str:
+    return json.dumps({"status": "gone", "selector": None} if selector is None
+                      else {"status": "repaired", "selector": selector})
+
+
 def fake_model_fn_for(html: str, last_known_value: str):
     """A model_fn stand-in (text search, NOT the trained model). It sees the full page through a closure,
-    which a real model does not: it only exists so the demo runs without weights."""
+    which a real model does not: it only exists so the demo runs without weights.
+    Like the real model it returns a RANKED LIST: first the bare tag name (often matches several elements, so
+    verify-and-pick skips it), then a specific selector. No unique text match -> ["gone"]."""
     want = normalise(last_known_value)
 
-    def model_fn(prompt: str) -> str:
+    def model_fn(prompt: str) -> list[str]:
         tree = LexborHTMLParser(html)
         hits = [n for n in (tree.body.traverse() if tree.body else []) if not n.tag.startswith("-")
                 and normalise(n.text(deep=True)) == want
                 and not any(normalise(c.text(deep=True)) == want for c in n.iter())]
         if len(hits) != 1:
-            return json.dumps({"status": "gone", "selector": None})
-        return json.dumps({"status": "repaired", "selector": _css_path(hits[0])})
+            return [_answer(None)]
+        return [_answer(hits[0].tag), _answer(_css_path(hits[0]))]
+    return model_fn
+
+
+def beam_kwargs(pad_token_id) -> dict:
+    """generate() settings of the locked rule (same as the Kaggle beam eval): deterministic beam search."""
+    return {"do_sample": False, "num_beams": NUM_BEAMS, "num_return_sequences": NUM_BEAMS,
+            "max_new_tokens": MAX_NEW_TOKENS, "pad_token_id": pad_token_id}
+
+
+def make_beam_model_fn(tok, model):
+    """model_fn(prompt) -> the model's top 4 replies, best beam first. Takes any tokenizer/model pair with the
+    transformers interface (tests pass small fakes, so no torch is needed to test it)."""
+    def model_fn(prompt: str) -> list[str]:
+        text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
+                                       add_generation_prompt=True, enable_thinking=False)
+        ids = tok(text, return_tensors="pt").to(model.device)
+        n = ids["input_ids"].shape[1]
+        out = model.generate(**ids, **beam_kwargs(tok.pad_token_id))
+        return [tok.decode(seq[n:], skip_special_tokens=True) for seq in out]
     return model_fn
 
 
@@ -83,14 +118,7 @@ def real_model_fn():
     raw = load_file(hf_hub_download(adapter, "adapter_model.safetensors"))
     set_peft_model_state_dict(model, {k.replace("model.language_model.", "model."): v for k, v in raw.items()})
     model.eval()
-
-    def model_fn(prompt: str) -> str:
-        text = tok.apply_chat_template([{"role": "user", "content": prompt}], tokenize=False,
-                                       add_generation_prompt=True, enable_thinking=False)
-        ids = tok(text, return_tensors="pt").to(model.device)
-        out = model.generate(**ids, max_new_tokens=128, do_sample=False)
-        return tok.decode(out[0][ids["input_ids"].shape[1]:], skip_special_tokens=True)
-    return model_fn
+    return make_beam_model_fn(tok, model)
 
 
 _REAL = None
@@ -101,7 +129,7 @@ def run(html: str, field: str, old_selector: str, last_known_value: str) -> tupl
     global _REAL
     if os.environ.get("SELECTOR_REPAIR_MODEL") == "1":
         _REAL = _REAL or real_model_fn()
-        return "selector-repair LoRA", heal(html, field, old_selector, last_known_value, _REAL)
+        return "selector-repair LoRA (top 4 beams, verify-and-pick)", heal(html, field, old_selector, last_known_value, _REAL)
     fn = fake_model_fn_for(html, last_known_value)
     return "FAKE model (text search stand-in, not the trained model)", heal(html, field, old_selector,
                                                                              last_known_value, fn)
