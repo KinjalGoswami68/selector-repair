@@ -167,3 +167,18 @@ def test_probe_uses_one_try(tmp_path, monkeypatch):
     monkeypatch.setattr("drift.wayback.time.sleep", lambda s: None)
     wb = _client(tmp_path, [FakeResponse(504)] * 6)
     assert wb.cdx(url="z.com/", retries=1) is None and wb.requests == 1
+
+
+def test_header_inside_article_allowed_only_when_asked():
+    """Owner, 10 Dec 2026: a rating in the recipe's own <header> (inside <article>) is allowed for TRAIN rows."""
+    html = ("<body><header><nav>Home</nav></header><main><article><header><h1>Soup</h1>"
+            "<div><p>4.5</p></div></header><p>Text</p></article></main></body>")
+    assert find_target(LexborHTMLParser(html), "ratingValue", "4.5") == (None, "in_nav_header_footer_aside")
+    node, rule = find_target(LexborHTMLParser(html), "ratingValue", "4.5", header_in_article_ok=True)
+    assert rule == "unique_article_header" and node.text() == "4.5"
+    top = "<body><header><div><p>4.5</p></div></header><main><article><p>Text</p></article></main></body>"
+    assert find_target(LexborHTMLParser(top), "ratingValue", "4.5", header_in_article_ok=True)[1] == \
+        "in_nav_header_footer_aside"
+    nav = "<body><main><article><header><nav><p>4.5</p></nav></header></article></main></body>"
+    assert find_target(LexborHTMLParser(nav), "ratingValue", "4.5", header_in_article_ok=True)[1] == \
+        "in_nav_header_footer_aside"

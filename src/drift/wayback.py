@@ -336,9 +336,19 @@ def _repeated(node) -> bool:
     return same >= 3
 
 
-def excluded_place(node) -> str | None:
-    """Why a NUMBER found here may belong to something else (rule B), or None if the place is fine."""
-    for a in _chain(node):
+def _header_in_article(chain: list, i: int) -> bool:
+    return chain[i].tag == "header" and any(b.tag == "article" for b in chain[i + 1:])
+
+
+def excluded_place(node, header_in_article_ok: bool = False) -> str | None:
+    """Why a NUMBER found here may belong to something else (rule B), or None if the place is fine.
+    header_in_article_ok (owner, 10 Dec 2026, TRAIN rows only: scripts/build_rating_synth.py): a <header> that sits
+    inside an <article> (a recipe's own title block) is not excluded; nav/footer/aside, a header outside any
+    article, and repeated blocks still are. Default off: the collector and the frozen labels are unchanged."""
+    chain = _chain(node)
+    for i, a in enumerate(chain):
+        if header_in_article_ok and _header_in_article(chain, i):
+            continue
         if a.tag in LANDMARKS:
             return "in_nav_header_footer_aside"
         label = f'{a.attributes.get("id") or ""} {a.attributes.get("class") or ""}'
@@ -351,13 +361,14 @@ def _in_h1(node) -> bool:
     return any(a.tag == "h1" for a in _chain(node))
 
 
-def find_target(tree: LexborHTMLParser, fieldname: str, value: str):
+def find_target(tree: LexborHTMLParser, fieldname: str, value: str, header_in_article_ok: bool = False):
     """(element, label_rule) or (None, skip_reason). Owner rules (7 Dec 2026):
     numbers (price, ratingValue): B1 'itemprop' = exactly one element carrying itemprop=<field> whose own
         text matches; else B2 'unique' = the unique innermost match, and not inside a repeated block,
         nav, header, footer or aside.
     name, headline: 'unique' match, else 'h1' = exactly one of the matches is, or is inside, an h1.
-    other fields: 'unique' only."""
+    other fields: 'unique' only.
+    header_in_article_ok: see excluded_place; a number found that way gets the rule 'unique_article_header'."""
     if fieldname in NUMERIC:
         own = [n for n in tree.css(f'[itemprop="{fieldname}"]')
                if n.tag not in _SKIP and _matches(fieldname, normalise(n.text(deep=True)), value)]
@@ -368,8 +379,12 @@ def find_target(tree: LexborHTMLParser, fieldname: str, value: str):
             return None, "no_match"
         if len(found) > 1:
             return None, "not_unique"
-        why = excluded_place(found[0])
-        return (None, why) if why else (found[0], "unique")
+        why = excluded_place(found[0], header_in_article_ok)
+        if why:
+            return None, why
+        if header_in_article_ok and excluded_place(found[0]):
+            return found[0], "unique_article_header"
+        return found[0], "unique"
     found = _innermost_matches(tree, fieldname, value)
     if not found:
         return None, "no_match"

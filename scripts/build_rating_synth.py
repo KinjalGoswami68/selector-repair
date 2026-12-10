@@ -7,7 +7,8 @@ Visualize found only 6 ratingValue rows in train_export_v1. This script:
      (configs/wayback_domains.json role modern_train), minus the val_real domains (goodreads.com,
      tudogostoso.com.br: never train), captured 2024-2026 (the "new" years wayback_synth uses);
   2. labels ratingValue with the collector's rules (drift.wayback.structured_values -> locate: own itemprop, else
-     a unique innermost match outside nav/header/footer/aside/repeated blocks); one capture per URL (the latest);
+     a unique innermost match outside nav/header/footer/aside/repeated blocks; owner, 10 Dec 2026: a <header>
+     INSIDE an <article> is allowed, rule "unique_article_header", TRAIN rows only); one capture per URL (the latest);
      labels -> data/rows/wayback_rating_labels.jsonl (same format as wayback_pilot_v2_labels.jsonl, so
      drift.adapted.FullPages can rebuild siblings);
   3. builds wayback_synth episodes on them with the SAME rules as scripts/synth_wayback.py (prepare_group with
@@ -91,7 +92,7 @@ def scan(wb: Wayback, domains: dict) -> tuple[list[dict], Counter]:
         if not val:
             continue
         stats[f"structured_rating {dom}"] += 1
-        node, rule = find_target(LexborHTMLParser(html), FIELD, val[0])
+        node, rule = find_target(LexborHTMLParser(html), FIELD, val[0], header_in_article_ok=True)
         if node is None:
             stats[f"not_located:{rule}"] += 1
             continue
