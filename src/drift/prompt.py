@@ -37,15 +37,21 @@ def visible(row: Row) -> dict:
     return {k: getattr(row, k) for k in VISIBLE}
 
 
-def to_prompt(row: Row) -> str:
-    returned = "nothing (no element matches)" if row.returned_value is None else json.dumps(row.returned_value, ensure_ascii=False)
+def build_prompt(field: str, old_selector: str, returned_value: str | None, last_known_value: str,
+                 snippet: str) -> str:
+    """The template filled from the five visible inputs (used by to_prompt and by drift.heal at inference)."""
+    returned = "nothing (no element matches)" if returned_value is None else json.dumps(returned_value, ensure_ascii=False)
     return TEMPLATE.format(
-        field=row.field,
-        old_selector=row.old_selector,
+        field=field,
+        old_selector=old_selector,
         returned=returned,
-        last_known=json.dumps(row.last_known_value, ensure_ascii=False),
-        snippet=row.html_snippet,
+        last_known=json.dumps(last_known_value, ensure_ascii=False),
+        snippet=snippet,
     )
+
+
+def to_prompt(row: Row) -> str:
+    return build_prompt(row.field, row.old_selector, row.returned_value, row.last_known_value, row.html_snippet)
 
 
 def to_completion(row: Row) -> str:
