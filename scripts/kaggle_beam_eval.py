@@ -54,14 +54,20 @@ def main() -> int:
     ap.add_argument("--tar", required=True)
     ap.add_argument("--run", required=True, help="e.g. qwen35_4b_lora_v1")
     ap.add_argument("--no-untuned", action="store_true", help="skip pass 1 (the untuned candidates already exist)")
+    ap.add_argument("--untuned-only", action="store_true",
+                    help="only the untuned pass (the adapter is loaded for its checks, no tuned candidates); "
+                         "its own dataset and kernel (-untuned)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    if args.untuned_only and args.no_untuned:
+        raise SystemExit("--untuned-only and --no-untuned contradict each other")
     tar = Path(args.tar).resolve()
-    tag = args.run.rsplit("_", 1)[-1]                       # qwen35_4b_lora_v1 -> v1
+    tag = "untuned" if args.untuned_only else args.run.rsplit("_", 1)[-1]     # qwen35_4b_lora_v1 -> v1
     slug, kernel = f"{SLUG}-{tag}", f"{KERNEL}-{tag}"
     pkg = ROOT / "data" / "kaggle" / f"adapter_beam_{tag}"
     files = check_adapter_tar(tar)
-    cfg = package(files, args.run, tar.name, out=pkg, slug=slug, extra={"with_untuned": not args.no_untuned},
+    cfg = package(files, args.run, tar.name, out=pkg, slug=slug,
+                  extra={"with_untuned": not args.no_untuned, "with_tuned": not args.untuned_only},
                   title=f"selector-repair adapter {tag} beam eval")  # Kaggle: 6-50 chars
     from make_kaggle_beam_notebook import write
     write(USER, slug, kernel_slug=kernel)
@@ -72,12 +78,12 @@ def main() -> int:
     push_dataset(args.run, pkg=pkg, slug=slug)
     kaggle("kernels", "push", "-p", str(KERNEL_DIR))
     state = wait_kernel(max_hours=11.0, slug=kernel)
-    out = PREDS / f"kaggle_beam4_{args.run}"
+    out = PREDS / (f"kaggle_beam4_{UNTUNED}" if args.untuned_only else f"kaggle_beam4_{args.run}")
     out.mkdir(parents=True, exist_ok=True)
     kaggle("kernels", "output", f"{USER}/{kernel}", "-p", str(out))
     if state != "complete":
         raise SystemExit(f"kernel finished with status {state}; log downloaded to {out}")
-    tags = ([] if args.no_untuned else [UNTUNED]) + [args.run]
+    tags = ([] if args.no_untuned else [UNTUNED]) + ([] if args.untuned_only else [args.run])
     for tag in tags:
         for s in VAL + TEST:
             src = out / f"preds_beam4_{tag}__{s}.jsonl"
@@ -88,7 +94,9 @@ def main() -> int:
         run_py("scripts/verify_pick.py", "--model", tag, "--sets", *VAL)
     for tag in tags:
         run_py("scripts/verify_pick.py", "--model", tag, "--sets", *TEST)
-    run_py("scripts/combine_preds.py", "--model", f"{args.run}_verify", "--name", f"text_search_then_{args.run}_verify")
+    if not args.untuned_only:
+        run_py("scripts/combine_preds.py", "--model", f"{args.run}_verify",
+               "--name", f"text_search_then_{args.run}_verify")
     run_py("scripts/metrics_table.py")
     print("done")
     return 0

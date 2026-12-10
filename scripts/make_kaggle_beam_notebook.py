@@ -79,10 +79,13 @@ if EVAL_CONFIG.get('with_untuned', True):
     TIMINGS[TAG] = {name: run(name) for name in SETS}
     print(TAG, TIMINGS[TAG])"""
 
+# with_tuned false (owner, 10 Dec 2026: untuned-only run, GPU time is limited): the adapter is still loaded and its
+# guards still run (run_info stays complete), but no tuned candidates are generated.
 TUNED_PASS = LOAD_ADAPTER + """
-TAG = RUN
-TIMINGS[TAG] = {name: run(name) for name in SETS}
-print(TAG, TIMINGS[TAG])"""
+if EVAL_CONFIG.get('with_tuned', True):
+    TAG = RUN
+    TIMINGS[TAG] = {name: run(name) for name in SETS}
+    print(TAG, TIMINGS[TAG])"""
 
 # (cell index, old text, new text): every old text must occur exactly once in that cell of the UNTUNED notebook
 EDITS = [

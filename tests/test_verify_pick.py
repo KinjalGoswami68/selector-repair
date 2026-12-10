@@ -32,7 +32,7 @@ def test_beam_notebook_equals_baseline_except_the_edits():
     for same in ("MAX_NEW_TOKENS = 128", "do_sample=False", "num_beams=NUM_BEAMS,", "num_return_sequences=NUM_BEAMS,",
                  "NUM_BEAMS = 4", "enable_thinking", "torch.float16", "preds_beam4_{TAG}__{name}.jsonl",
                  "except torch.OutOfMemoryError", "'outputs': [], 'error': 'oom'", "'oom_rows': OOM_ROWS",
-                 "expandable_segments:True"):
+                 "expandable_segments:True", "if EVAL_CONFIG.get('with_tuned', True):"):
         assert same in text, same
     # the allocator setting must come before torch is imported
     cell1 = beam_cells()[1][1]
