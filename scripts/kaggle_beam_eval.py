@@ -62,7 +62,7 @@ def main() -> int:
     pkg = ROOT / "data" / "kaggle" / f"adapter_beam_{tag}"
     files = check_adapter_tar(tar)
     cfg = package(files, args.run, tar.name, out=pkg, slug=slug, extra={"with_untuned": not args.no_untuned},
-                  title=f"selector-repair adapter {tag} for the beam eval (private)")
+                  title=f"selector-repair adapter {tag} beam eval")  # Kaggle: 6-50 chars
     from make_kaggle_beam_notebook import write
     write(USER, slug, kernel_slug=kernel)
     print("adapter ok, packaged:", json.dumps(cfg))
