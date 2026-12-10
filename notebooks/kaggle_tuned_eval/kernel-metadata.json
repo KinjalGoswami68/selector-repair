@@ -1,0 +1,18 @@
+{
+  "id": "kinjalgoswami12/selector-repair-qwen35-4b-lora-eval",
+  "title": "selector repair qwen35 4b lora eval",
+  "code_file": "qwen35_4b_lora_eval.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "kinjalgoswami12/selector-repair-eval-v1",
+    "kinjalgoswami12/selector-repair-adapter-v1"
+  ],
+  "competition_sources": [],
+  "kernel_sources": [],
+  "model_sources": []
+}
