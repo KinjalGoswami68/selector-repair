@@ -5,7 +5,8 @@ r"""Write notebooks/kaggle_tuned_eval/qwen35_4b_lora_eval.ipynb: Qwen/Qwen3.5-4B
 The cells are DERIVED from the untuned notebook (scripts/make_kaggle_notebook.py CELLS) by a fixed list of
 replacements, each of which must hit exactly once, so prompts, chat template, thinking OFF, greedy decoding,
 max 128 new tokens, batch 4 and fp16 stay identical to the untuned run. The only differences:
-  - transformers is pinned to 5.27.0 (the version the untuned run got from `pip -U`), plus peft;
+  - transformers is pinned to 5.27.0 (the version the untuned run got from `pip -U`), plus peft; torchao is
+    uninstalled (Kaggle's 0.10.0 makes current peft raise ImportError; inference does not use it);
   - the adapter (adapter_config.json + adapter_model.safetensors) is found in the mounted adapter dataset and
     loaded with peft.PeftModel on top of the base model; the notebook STOPS if no LoRA weight was loaded
     (all lora_B still zero) or the adapter's base model is not Qwen/Qwen3.5-4B;
@@ -67,7 +68,10 @@ model.eval()"""
 
 # (cell index, old text, new text): every old text must occur exactly once in that cell
 EDITS = [
-    (1, "!pip install -q -U transformers accelerate", "!pip install -q transformers==5.27.0 accelerate peft"),
+    # torchao: Kaggle's image has 0.10.0 and current peft refuses any torchao < 0.16 when it is installed
+    # (ImportError in PeftModel.from_pretrained, run 1 on 10 Dec 2026); fp16 inference does not use it.
+    (1, "!pip install -q -U transformers accelerate",
+     "!pip install -q transformers==5.27.0 accelerate peft\n!pip uninstall -y -q torchao"),
     (1, "import torch, transformers\n", "import torch, transformers, peft\n"),
     (1, "print(torch.__version__, transformers.__version__,", "print(torch.__version__, transformers.__version__, peft.__version__,"),
     (4, "model.eval()\nprint('loaded with'", LOAD_ADAPTER + "\nprint('loaded with'"),
