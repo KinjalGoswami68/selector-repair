@@ -21,8 +21,9 @@ from drift.console import utf8_stdout  # noqa: E402
 
 EVAL = ROOT / "data" / "eval"
 SETS = ("test_real_v1", "test_swde_v1")
-SYSTEMS = ("keep_old", "text_search", "qwen35_4b_untuned", "qwen35_4b_lora_v1",
-           "text_search_then_qwen35_4b_untuned", "text_search_then_qwen35_4b_lora_v1")
+SYSTEMS = ("keep_old", "text_search", "qwen35_4b_untuned", "qwen35_4b_lora_v1", "qwen35_4b_lora_v2",
+           "text_search_then_qwen35_4b_untuned", "text_search_then_qwen35_4b_lora_v1",
+           "text_search_then_qwen35_4b_lora_v2")
 
 
 def load(system: str, test: str) -> dict | None:

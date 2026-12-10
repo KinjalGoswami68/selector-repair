@@ -2,6 +2,12 @@ r"""Watch the AutoScientist training run; when it finishes, download the adapter
 
     Start / restart (PowerShell, from the project folder):
     Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList scripts\watch_train.py -WindowStyle Hidden
+    Start-Process -FilePath .venv\Scripts\python.exe -ArgumentList "scripts\watch_train.py --job train_v2" -WindowStyle Hidden
+
+--job train (default): run train_v1, paths *_v1, step 2 is a --dry-run.
+--job train_v2 (owner, 10 Dec 2026): run 2 on selector-repair-train-v2; step 2 is the REAL Kaggle eval exactly like v1
+(scripts/kaggle_eval_adapter.py --run qwen35_4b_lora_v2: push the adapter to the private dataset, same notebook and
+settings, score the four sets, combiner with the cutoff from val), then scripts/metrics_table.py.
 
 Every 5 minutes it reads the run (autoscientist.get; read-only, this script never creates or cancels a run and
 never pushes to Kaggle). Network errors or hung calls are retried every 60 s, forever (src/drift/watch.py);
@@ -32,11 +38,16 @@ from drift.console import utf8_stdout  # noqa: E402
 from drift.watch import Log, poll, retry_forever, take_lock  # noqa: E402
 
 ROWS = ROOT / "data" / "rows"
-STATE = ROWS / "adaption_state_train.json"
-MODELS = ROOT / "data" / "models" / "train_v1"
-REPORT = ROWS / "train_v1_report.md"
-LOG = ROWS / "train_v1_watch.log"
-LOCK = ROWS / "train_v1_watch.lock"
+JOBS = {"train": {"tag": "v1", "dataset": "selector-repair-train-v1, raw, 1,361 rows", "eval": "dry"},
+        "train_v2": {"tag": "v2", "dataset": "selector-repair-train-v2, raw, 1,665 rows", "eval": "kaggle"}}
+JOB = sys.argv[sys.argv.index("--job") + 1] if "--job" in sys.argv else "train"
+CFG = JOBS[JOB]
+STATE = ROWS / f"adaption_state_{JOB}.json"
+MODELS = ROOT / "data" / "models" / f"train_{CFG['tag']}"
+REPORT = ROWS / f"train_{CFG['tag']}_report.md"
+LOG = ROWS / f"train_{CFG['tag']}_watch.log"
+LOCK = ROWS / f"train_{CFG['tag']}_watch.lock"
+RUN_NAME = f"qwen35_4b_lora_{CFG['tag']}"
 EVERY = 300
 say = Log(LOG)
 
@@ -55,11 +66,11 @@ def write_report(run: dict, state: dict, tar: Path | None, dry: tuple[int, str] 
     hp = run.get("best_hyperparams") or {}
     started = state.get("train_started_local")
     lines = [
-        "# AutoScientist training run train_v1",
+        f"# AutoScientist training run train_{CFG['tag']}",
         "",
         f"Written by scripts/watch_train.py on {datetime.now():%Y-%m-%d %H:%M}.",
         "",
-        f"- run id: `{run['id']}`; dataset `{run.get('dataset_id')}` (selector-repair-train-v1, raw, 1,361 rows)",
+        f"- run id: `{run['id']}`; dataset `{run.get('dataset_id')}` ({CFG['dataset']})",
         f"- model: {run.get('model')}; training method: {run.get('training_method')}",
         f"- status: **{run['status']}**" + (f"; error: {run.get('error')}" if run.get("error") else ""),
         f"- started (local): {started}; created_at (API, UTC): {run.get('created_at')}; "
@@ -85,8 +96,9 @@ def write_report(run: dict, state: dict, tar: Path | None, dry: tuple[int, str] 
     else:
         lines.append(f"- downloaded: `{tar.relative_to(ROOT)}` ({tar.stat().st_size:,} bytes)")
         code, out = dry
-        lines += [f"- `kaggle_eval_adapter.py --dry-run`: exit {code} ({'OK' if code == 0 else 'FAILED'}); "
-                  "nothing was pushed to Kaggle.", "", "```", out.strip()[-3000:], "```"]
+        what = ("`kaggle_eval_adapter.py --dry-run` (nothing pushed)" if CFG["eval"] == "dry" else
+                f"Kaggle eval `kaggle_eval_adapter.py --run {RUN_NAME}` + metrics_table.py")
+        lines += [f"- {what}: exit {code} ({'OK' if code == 0 else 'FAILED'})", "", "```", out.strip()[-6000:], "```"]
     lines += ["", "## Full run record (API)", "", "```json", json.dumps(run, indent=1, ensure_ascii=False), "```", ""]
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     say(f"wrote {REPORT.name}")
@@ -114,11 +126,20 @@ def main() -> int:
                                  deadline=3600)
             tar.write_bytes(data)
             say(f"downloaded {tar.name} ({len(data):,} bytes)")
+            args = ["--dry-run"] if CFG["eval"] == "dry" else ["--run", RUN_NAME]
+            say(f"step 2: kaggle_eval_adapter.py {' '.join(args)} (a Kaggle eval can take hours)")
             p = subprocess.run([sys.executable, str(ROOT / "scripts" / "kaggle_eval_adapter.py"), "--tar", str(tar),
-                                "--dry-run"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+                                *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
                                errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-            dry = (p.returncode, p.stdout + p.stderr)
-            say(f"dry run exit {p.returncode}")
+            out = p.stdout + p.stderr
+            say(f"step 2 exit {p.returncode}")
+            if CFG["eval"] == "kaggle" and p.returncode == 0:
+                t = subprocess.run([sys.executable, str(ROOT / "scripts" / "metrics_table.py")], cwd=ROOT,
+                                   capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+                out += "\n\n" + t.stdout + t.stderr
+                say(f"metrics_table exit {t.returncode} -> data/eval/locked_metrics.md")
+            dry = (p.returncode, out)
         write_report(run, state, tar, dry)
         say("done")
     finally:

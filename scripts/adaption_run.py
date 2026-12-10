@@ -66,10 +66,14 @@ JOBS = {
                                 # (checked 10 Dec 2026: identical to the export; "prompt" was refused with a 400)
                                 "column_mapping": {"prompt": "original_prompt",
                                                    "completion": "original_completion"}}},
-    # owner, 10 Dec 2026: training data v2 (Visualize gaps), UPLOAD ONLY. No autoscientist spec on purpose, so
-    # "train" refuses this job until the owner approves a run and the spec is added.
+    # owner, 10 Dec 2026: training data v2 (Visualize gaps), uploaded first; ONE AutoScientist run approved later
+    # the same day with the same settings as train_v1
     "train_v2": {"file": ROWS / "train_export_v2.jsonl", "name": "selector-repair-train-v2", "cap": 0.0,
-                 "processing_mode": "raw", "expect_rows": 1665},
+                 "processing_mode": "raw", "expect_rows": 1665,
+                 "autoscientist": {"model": "Qwen/Qwen3.5-4B", "training_method": "instruction", "max_iterations": 3,
+                                   "hyperparams": {"training_type": "lora"},
+                                   "column_mapping": {"prompt": "original_prompt",
+                                                      "completion": "original_completion"}}},
 }
 
 
