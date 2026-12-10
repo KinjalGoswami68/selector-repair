@@ -242,9 +242,12 @@ class _Cand:
 def build_episode(group: Group, k: int, option: OldOption, case_order: list[str], allowed_ops: dict,
                   weights: dict, gate: Gate, log: BuildLog, budget: int, global_seed: int,
                   used_pages: set, max_rows: int, source: str = "swde-synthetic", id_prefix: str = "swde",
-                  lang: str = "en", extra: dict | None = None) -> tuple[list[Row], str | None]:
+                  lang: str = "en", extra: dict | None = None, extra_noise=None,
+                  gold_styles: set | None = None) -> tuple[list[Row], str | None]:
     """One episode -> rows. source / id_prefix / lang / extra (page id -> extra Row fields) let the same
     engine run on cached Wayback pages (source "wayback_synth"); the defaults are the SWDE build.
+    extra_noise: a callable added to every recipe's noise (e.g. the modernise op, owner 10 Dec 2026);
+    gold_styles: if given, golds of repaired rows must have one of these styles (modernise: {"attribute"}).
     weights["sibling"]["min"] = 0 keeps rows that have fewer siblings (sibling_n records how many)."""
     v, s, fld, split = group.vertical, group.site, group.field, group.split
     pages, values, sel = group.pages, group.values, option.selector
@@ -264,7 +267,7 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
         if not allowed_ops.get(c):
             continue
         w = {**weights, "break_ops": {**weights["break_ops"], c: allowed_ops[c]}}
-        recipe = make_site_recipe(c, sel, refs, stable_seed(ep_seed, c), w)
+        recipe = make_site_recipe(c, sel, refs, stable_seed(ep_seed, c), w, extra_noise=extra_noise)
         if recipe is not None:
             case = c
             break
@@ -327,6 +330,11 @@ def build_episode(group: Group, k: int, option: OldOption, case_order: list[str]
                 pool.setdefault(g, style)
         ranked = shortest_first([(st, g) for g, st in pool.items()])
         short = [(st, g) for st, g in ranked if len(g) <= GOLD_MAX_CHARS and not selector_has_hashed(g)]
+        if gold_styles is not None:
+            if short and not [x for x in short if x[0] in gold_styles]:
+                log.episodes["no_gold_of_style_" + "_".join(sorted(gold_styles))] += 1
+                return [], None
+            short = [(st, g) for st, g in short if st in gold_styles]
         if not short:
             log.episodes["no_unhashed_gold_within_120" if ranked else "no_unique_selector_on_new_page"] += 1
             return [], None

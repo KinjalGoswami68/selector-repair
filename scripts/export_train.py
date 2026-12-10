@@ -20,6 +20,12 @@ Rules:
     taken from swde-synthetic rows only (real and synth Wayback rows are scarce);
   - columns: id, prompt, completion (drift.prompt, template v1) plus metadata columns.
 Writes data/rows/train_export_v1.jsonl and data/rows/train_export_v1_report.json (gitignored).
+
+    .venv\Scripts\python scripts\export_train.py --version v2
+
+v2 (owner, 10 Dec 2026, after Visualize): the v1 sources PLUS swde_modern_v1 (modernise change, attribute golds;
+scripts/build_modern_swde.py) and wayback_synth_rating_v1 (ratingValue; scripts/build_rating_synth.py), same
+checks and caps. Writes train_export_v2.jsonl / _report.json. The report adds gold styles and field counts.
 """
 
 from __future__ import annotations
@@ -49,6 +55,7 @@ FROZEN = ("test_real_v1", "test_swde_v1", "val_real_v1", "val_swde_v1")
 TOK = ROOT / "data" / "raw" / "hf" / "Qwen3.5-4B" / "tokenizer.json"
 WRAP = "<|im_start|>user\n{p}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
 MORE = "swde_more_v1"
+V2_EXTRA = (("swde_modern_v1", "swde-synthetic"), ("wayback_synth_rating_v1", "wayback_synth"))
 
 
 def load(name: str) -> list:
@@ -67,7 +74,7 @@ def held_out() -> tuple[set, set]:
     return sites, prompts
 
 
-def candidates(include_more: bool = True) -> tuple[list, dict, set, set]:
+def candidates(include_more: bool = True, extra: tuple = ()) -> tuple[list, dict, set, set]:
     """Rows that may train, after held-out, target and judge checks and dedup (BEFORE token and path caps).
     Returns (rows, counts, held_sites, held_prompts). Also used by scripts/build_more_swde.py."""
     held_sites, held_prompts = held_out()
@@ -78,6 +85,12 @@ def candidates(include_more: bool = True) -> tuple[list, dict, set, set]:
     sources += [("wayback_pilot_v2", [r for r in load("wayback_pilot_v2") if r.split == "train"]),
                 ("wayback_run2_collect", [r for r in load("wayback_run2_collect") if r.split == "train"]),
                 ("wayback_synth", load("wayback_synth"))]
+    for name, source in extra:                      # v2 additions: train rows of the expected source only
+        rows = load(name)
+        bad = [r.id for r in rows if r.split != "train" or r.source != source]
+        if bad:
+            raise SystemExit(f"{name}: rows that are not {source}/train, e.g. {bad[:3]}")
+        sources.append((name, rows))
     cand = []
     for fname, rows in sources:
         for r in rows:
@@ -136,8 +149,13 @@ def tstats(xs: list[int]) -> dict:
 
 
 def main() -> int:
+    import argparse
     utf8_stdout()
-    out, counts, held_sites, held_prompts = candidates()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", choices=("v1", "v2"), default="v1")
+    version = ap.parse_args().version
+    out_path, report_path = ROWS / f"train_export_{version}.jsonl", ROWS / f"train_export_{version}_report.json"
+    out, counts, held_sites, held_prompts = candidates(extra=V2_EXTRA if version == "v2" else ())
 
     from tokenizers import Tokenizer
     tok = Tokenizer.from_file(str(TOK))
@@ -157,7 +175,7 @@ def main() -> int:
     assert len({r.id for r in out}) == len(out)
 
     c_tok = []
-    with OUT.open("w", encoding="utf-8", newline="\n") as f:
+    with out_path.open("w", encoding="utf-8", newline="\n") as f:
         for r in out:
             completion = to_completion(r)
             c_tok.append(len(tok.encode(completion).ids))
@@ -172,7 +190,7 @@ def main() -> int:
 
     n = len(out)
     report = {
-        "rows": n, "seed": SEED, "template_version": TEMPLATE_VERSION, "path_cap": PATH_CAP,
+        "rows": n, "version": version, "seed": SEED, "template_version": TEMPLATE_VERSION, "path_cap": PATH_CAP,
         "max_prompt_tokens": MAX_PROMPT_TOKENS,
         "read": dict(counts["read"]), "dropped": {k: v for k, v in counts["dropped"].items() if v},
         "dropped_long_prompt_ids": {r.id: ptok[r.id] for r in long_rows},
@@ -183,11 +201,14 @@ def main() -> int:
         "by_lang": by(lambda r: r.lang), "by_value_changed": by(value_changed),
         "by_style": by(lambda r: r.old_selector_style),
         "by_source_case": by(lambda r: f"{r.source}/{r.case_type}"),
+        "gold_style": by(lambda r: r.gold_style if r.gold_selector else "none (gone)"),
+        "gold_data_attribute": sum(bool(r.gold_selector) and "[data-" in r.gold_selector for r in out),
+        "by_field": by(lambda r: r.field),
         "sites": len({r.site for r in out}), "held_out_sites_excluded": len(held_sites),
         "tokens_prompt_qwen35": tstats(p_tok), "tokens_completion_qwen35": tstats(c_tok),
         "tokens_total": sum(p_tok) + sum(c_tok),
     }
-    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 

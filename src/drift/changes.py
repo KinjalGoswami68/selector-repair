@@ -345,13 +345,80 @@ def op_reorder_blocks(tree, op, ctx):
         k.decompose()
 
 
+# ---------------------------------------------------------------- "modernise" (owner, 10 Dec 2026)
+# Visualize found only 10 attribute-style golds in train_export_v1. Modern React builds hash every class name
+# (CSS modules) and mark elements with data-testid / data-* attributes, so the only stable selector is an
+# attribute one. All names and values below are OUR GUESS of what such pages look like, not from a survey.
+
+_B62 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+TESTID_PATTERNS = ("{f}", "{f}-value", "product-{f}", "item-{f}", "{f}-text", "detail-{f}")
+NEIGHBOUR_TESTIDS = ("{f}-label", "label", "meta", "subtitle", "badge", "{f}-icon")
+SECTION_ATTRS = (("data-component", ("Card", "Details", "Summary", "InfoPanel", "Header", "Content")),
+                 ("data-section", ("main", "details", "summary", "info", "overview", "body")),
+                 ("data-qa", ("detail-block", "info-row", "main-panel", "summary-box")))
+
+
+def css_module_name(token: str, seed: int) -> str:
+    """CSS-modules style name: token + "__" + an 8-char suffix with upper, lower AND a digit (price__aB3dE9fG).
+    drift.selectors.looks_hashed flags it, so a gold can never use it. Deterministic in (seed, token)."""
+    n = int(hashlib.sha1(f"{seed}:mod:{token}".encode()).hexdigest()[:15], 16)
+    body = ""
+    for _ in range(8):
+        n, r = divmod(n, 62)
+        body += _B62[r]
+    body = "A" + body[1:3] + "7" + body[4:6] + "q" + body[7:]      # guarantee upper, digit and lower
+    return f"{token}__{body}"
+
+
+def kebab(field: str) -> str:
+    return field.replace("_", "-").lower()
+
+
+def make_modernise_op(rng: random.Random, field: str, old_selector: str, tree, target, site_seed: int) -> dict:
+    """The recipe entry for one modernisation (all choices drawn here, so apply is deterministic)."""
+    f = kebab(field)
+    testid = rng.choice(TESTID_PATTERNS).format(f=f)
+    neighbour = rng.choice([t for t in NEIGHBOUR_TESTIDS if t.format(f=f) != testid]).format(f=f)
+    marks = []
+    for depth in sorted(rng.sample([1, 2, 3, 4], rng.randint(1, 3))):
+        attr, values = rng.choice(SECTION_ATTRS)
+        marks.append({"depth": depth, "attr": attr, "value": rng.choice(values)})
+    return {"op": "modernise", "seed": stable_seed(site_seed, "modernise"), "testid": testid,
+            "neighbour_testid": neighbour, "neighbour": rng.choice(["prev", "next"]), "marks": marks}
+
+
+def op_modernise(tree, op, ctx):
+    """Every class token -> css_module_name; the target gets data-testid; ancestors (by depth) get data-*
+    attributes; one neighbour of the target gets a DIFFERENT data-testid (a distractor). Ids are kept, as CSS
+    modules do. On gone pages (target removed) only the class hashing and nothing target-relative happens."""
+    for n in tree.css("[class]"):
+        toks = (n.attributes.get("class") or "").split()
+        if toks:
+            n.attrs["class"] = " ".join(css_module_name(t, op["seed"]) for t in toks)
+    t = find_target(tree)
+    if t is None:
+        return
+    for n in tree.css(f'[data-testid="{op["testid"]}"]'):          # keep our testid unique on the page
+        del n.attrs["data-testid"]
+    t.attrs["data-testid"] = op["testid"]
+    for m in op["marks"]:
+        try:
+            node = nth_ancestor(t, m["depth"])
+        except NotApplicable:
+            continue
+        node.attrs[m["attr"]] = m["value"]          # depth >= 1, so never the target itself
+    nb = _sibling(t, op["neighbour"])
+    if nb is not None and not _contains_marker(nb):
+        nb.attrs["data-testid"] = op["neighbour_testid"]
+
+
 OPS = {
     "rename_class": op_rename_class, "rename_id": op_rename_id, "rename_attr_value": op_rename_attr_value,
     "remove_attr": op_remove_attr, "swap_tag": op_swap_tag, "insert_wrapper": op_insert_wrapper,
     "insert_decoy": op_insert_decoy, "move_token": op_move_token, "swap_siblings": op_swap_siblings,
     "remove_field": op_remove_field, "remove_section": op_remove_section, "empty_field": op_empty_field,
     "insert_sibling": op_insert_sibling, "hash_classes": op_hash_classes, "add_wrapper": op_insert_wrapper,
-    "reorder_blocks": op_reorder_blocks,
+    "reorder_blocks": op_reorder_blocks, "modernise": op_modernise,
 }
 
 
@@ -581,7 +648,7 @@ def _works(recipe: dict, old_selector: str, html: str, value: str, donors: list,
 
 
 def make_site_recipe(case: str, old_selector: str, refs: list[tuple[str, str, list]], site_seed: int,
-                     weights: dict, min_share: float = 0.6) -> dict | None:
+                     weights: dict, min_share: float = 0.6, extra_noise=None) -> dict | None:
     """Try seeded random recipes until one produces `case` on the first reference page AND on at least
     min_share of all reference pages. refs = [(html, value, donors)], first one is the main reference.
     Checking several pages avoids recipes that only fit one page of the template.
@@ -606,6 +673,8 @@ def make_site_recipe(case: str, old_selector: str, refs: list[tuple[str, str, li
                 recipe = {"case": case, "site_seed": site_seed,
                           "break": _break_op(rng, case, old_selector, tree, target, site_seed, only),
                           "noise": _noise_ops(rng, old_selector, tree, site_seed, weights)}
+                if extra_noise is not None:     # e.g. modernise; still <= 3 noise changes in total
+                    recipe["noise"] = recipe["noise"][:2] + [extra_noise(rng, old_selector, tree, target, site_seed)]
             except NotApplicable:
                 continue
             if not _works(recipe, old_selector, *refs[0], site_seed, weights):

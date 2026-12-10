@@ -197,6 +197,8 @@ class FullPages:
             import hashlib
             self._synth_index = {}
             for path in self.synth_labels:
+                if not Path(path).exists():          # e.g. wayback_rating_labels.jsonl before it is built
+                    continue
                 for line in Path(path).read_text(encoding="utf-8").splitlines():
                     if not line.strip():
                         continue

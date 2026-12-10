@@ -38,9 +38,9 @@ ROWS = ROOT / "data" / "rows"
 
 def our_rows(export_path: Path) -> list:
     """The full Row records behind the export file (export ids looked up in the source files)."""
-    from export_train import candidates
+    from export_train import V2_EXTRA, candidates
     ids = {json.loads(line)["id"] for line in export_path.read_text(encoding="utf-8").splitlines() if line.strip()}
-    rows = [r for r in candidates()[0] if r.id in ids]
+    rows = [r for r in candidates(extra=V2_EXTRA)[0] if r.id in ids]      # v1 or v2 exports
     missing = ids - {r.id for r in rows}
     if missing:
         raise SystemExit(f"{len(missing)} export ids not found in the source files, e.g. {sorted(missing)[:3]}")
@@ -121,7 +121,7 @@ def main() -> int:
         raise SystemExit(f"cannot find prompt/completion columns in {sorted(columns)}; use --prompt-col/--completion-col")
     rows = our_rows(Path(args.export))
     full_page = FullPages(ROOT / "data" / "raw" / "swde", ROOT / "data" / "raw" / "wayback",
-                          [ROWS / "wayback_pilot_v2_labels.jsonl"])
+                          [ROWS / "wayback_pilot_v2_labels.jsonl", ROWS / "wayback_rating_labels.jsonl"])
     kept, report = run(adapted, rows, full_page, cols, full_page.siblings, args.mode)
     report["all_columns"] = sorted(columns)
 
