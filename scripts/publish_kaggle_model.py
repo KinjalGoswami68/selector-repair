@@ -55,8 +55,8 @@ def stage(tar: Path, license_name: str | None, public: bool, framework: str, out
     model = {"ownerSlug": USER, "title": "selector-repair Qwen3.5-4B LoRA", "slug": MODEL_SLUG,
              "subtitle": "Repairs broken web-scraper CSS selectors after a site redesign",
              "isPrivate": not public, "description": card, "publishTime": "", "provenanceSources": ""}
-    inst = {"ownerSlug": USER, "modelSlug": MODEL_SLUG, "instanceSlug": "v1", "framework": framework,
-            "overview": "LoRA adapter (peft) for Qwen/Qwen3.5-4B, trained on train_export_v1 (1,361 rows).",
+    inst = {"ownerSlug": USER, "modelSlug": MODEL_SLUG, "instanceSlug": "v2", "framework": framework,
+            "overview": "LoRA adapter (peft) for Qwen/Qwen3.5-4B, trained on train_export_v2 (1,665 rows); use it with verify-and-pick (top 4 beams), see the usage notes.",
             "usage": card, "licenseName": license_name or "OWNER_MUST_CHOOSE", "fineTunable": False,
             "trainingData": [], "modelInstanceType": "Unspecified", "baseModelInstanceId": 0,
             "externalBaseModelUrl": "https://huggingface.co/Qwen/Qwen3.5-4B"}

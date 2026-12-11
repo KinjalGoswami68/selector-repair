@@ -36,7 +36,7 @@ from kaggle_eval_adapter import check_adapter_tar  # noqa: E402
 
 CARD = ROOT / "release" / "MODEL_CARD.md"
 STAGE = ROOT / "data" / "release" / "hf_model"
-TAR = ROOT / "data" / "models" / "train_v1" / "aed3b01f-773d-4dc6-978d-f11d50cfd81e.tgz"
+TAR = ROOT / "data" / "models" / "train_v2" / "feb9e7a8-b80f-43a3-97c5-dd94b69a07d7.tgz"   # released adapter: v2
 DRAFT_MARKERS = ("_pending_", "_Owner:", "DRAFT")
 
 

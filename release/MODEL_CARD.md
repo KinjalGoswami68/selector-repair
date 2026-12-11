@@ -1,5 +1,5 @@
 ---
-# DRAFT, not published. Owner to fill: license, repo id, base_model licence check.
+license: apache-2.0
 base_model: Qwen/Qwen3.5-4B
 library_name: peft
 tags: [web-scraping, css-selectors, lora]
@@ -10,10 +10,12 @@ tags: [web-scraping, css-selectors, lora]
 Give it a field name, the CSS selector that broke after a site redesign, the last value it scraped, and the new
 page; it answers with a new selector, or says the field is gone.
 
-**Current release candidate: v2** (Qwen3.5-4B + LoRA trained on `train_export_v2.jsonl`). It was chosen by the
+**Release: v2 with verify-and-pick** (Qwen3.5-4B + LoRA trained on `train_export_v2.jsonl`; the model returns its
+top 4 answers and `heal()` keeps the first one that matches exactly one element on the page). v2 was chosen by the
 release rule fixed on 10 Dec 2026: the candidate with the best combined val accuracy (val_real_v1 + val_swde_v1,
-model alone); ties go to the smaller model; test results never choose the release. A Qwen3.5-9B run is in progress
-and will be judged by the same rule.
+model alone); ties go to the smaller model; test results never choose the release. Verify-and-pick is used because
+v2 + verify beat v2 alone on combined val (137 against 113 of 163). Experiments are frozen as of 11 Dec 2026; the
+Qwen3.5-9B runs are under "Other models we tried".
 
 | candidate (model alone) | val_real_v1 | val_swde_v1 | combined val |
 |---|---|---|---|
@@ -45,7 +47,7 @@ current value; on a gone row only a "gone" answer passes.
 | text search for the last known value | 131/169 (77.5%) | 15/32 | 128/161 | 3/8 |
 | Qwen3.5-4B, untuned | 142/169 (84.0%) | 26/32 | 138/161 | 4/8 |
 | Qwen3.5-4B + LoRA v1 | 125/169 (74.0%) | 19/32 | 124/161 | 1/8 |
-| **Qwen3.5-4B + LoRA v2 (release candidate)** | **144/169 (85.2%)** | 24/32 | 143/161 | 1/8 |
+| **Qwen3.5-4B + LoRA v2 (released)** | **144/169 (85.2%)** | 24/32 | 143/161 | 1/8 |
 | text search, then untuned Qwen | 143/169 (84.6%) | 27/32 | 140/161 | 3/8 |
 | text search, then LoRA v1 | 136/169 (80.5%) | 20/32 | 133/161 | 3/8 |
 | **text search, then LoRA v2** | **140/169 (82.8%)** | 24/32 | 137/161 | 3/8 |
@@ -61,7 +63,7 @@ current value; on a gone row only a "gone" answer passes.
 | text search for the last known value | 186/327 (56.9%) | 31/159 | 90/180 | 36/78 | 60/69 | 0.13 |
 | Qwen3.5-4B, untuned | 139/327 (42.5%) | 66/159 | 90/180 | 24/78 | 25/69 | 0.64 |
 | Qwen3.5-4B + LoRA v1 | 163/327 (49.8%) | 71/159 | 94/180 | 34/78 | 35/69 | 0.49 |
-| **Qwen3.5-4B + LoRA v2 (release candidate)** | **211/327 (64.5%)** | 88/159 | 102/180 | 44/78 | 65/69 | 0.06 |
+| **Qwen3.5-4B + LoRA v2 (released)** | **211/327 (64.5%)** | 88/159 | 102/180 | 44/78 | 65/69 | 0.06 |
 | text search, then untuned Qwen | 189/327 (57.8%) | 69/159 | 121/180 | 43/78 | 25/69 | 0.64 |
 | text search, then LoRA v1 | 203/327 (62.1%) | 74/159 | 120/180 | 49/78 | 34/69 | 0.51 |
 | **text search, then LoRA v2** | **246/327 (75.2%)** | 87/159 | 127/180 | 55/78 | 64/69 | 0.07 |
@@ -76,7 +78,7 @@ Accuracy by language (test_real_v1)
 | text search | 57 | 17 | 31 | 14 | 12 |
 | Qwen3.5-4B, untuned | 61 | 27 | 29 | 13 | 12 |
 | LoRA v1 | 56 | 14 | 30 | 13 | 12 |
-| **LoRA v2 (release candidate)** | 71 | **18** | 30 | 13 | 12 |
+| **LoRA v2 (released)** | 71 | **18** | 30 | 13 | 12 |
 | text search, then untuned Qwen | 61 | 25 | 31 | 14 | 12 |
 | text search, then LoRA v1 | 61 | 18 | 31 | 14 | 12 |
 | text search, then LoRA v2 | 61 | 22 | 31 | 14 | 12 |
@@ -142,7 +144,7 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
 
 ## Training
 
-- **v2 adapter (release candidate):** LoRA r 32, alpha 64, dropout 0.05, all 7 linear projections; 2 epochs,
+- **v2 adapter (released):** LoRA r 32, alpha 64, dropout 0.05, all 7 linear projections; 2 epochs,
   learning rate 5e-5 with a cosine schedule (warmup 3%, minimum 10% of the peak), batch size 8, loss on completions
   only. Trained by Adaption AutoScientist (run feb9e7a8-b80f-43a3-97c5-dd94b69a07d7, 09:24-10:31 UTC on 10 Dec
   2026), which used all 3 allowed iterations. Its own best win rate was 0.6222 against a target of 0.7; that is
@@ -178,6 +180,34 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
   test_real_v1, 27 in test_swde_v1.
 - Both sets are frozen with sha256 hashes in `data/rows/manifest.json` and were never used to choose data,
   prompts or thresholds. All tuning used val_real_v1 (40 rows) and val_swde_v1 (123 rows).
+
+## Other models we tried (chosen by nobody)
+
+Qwen3.5-9B, untuned and with a LoRA trained by AutoScientist on the same v2 data (run
+542bfe7d-7542-4773-ab47-2a8a5b6e5f9d: 3 of 3 iterations, win rate 0.5037 vs target 0.7; LoRA r 16, alpha 32,
+4 epochs, lr 8e-5). Evaluated on Kaggle with 2 T4 GPUs, fp16, greedy decoding, the same prompts as the 4B runs.
+Neither is released: on combined val the tuned 9B scores 108/163 and the untuned 9B 99/163, both below v2 4B
+(113/163), and the release rule uses val only.
+
+| model (alone, greedy) | val combined | test_real_v1 | test_swde_v1 | German (test_real) | gone false repair (swde) |
+|---|---|---|---|---|---|
+| Qwen3.5-4B, untuned | 75/163 | 142/169 (84.0%) | 139/327 (42.5%) | 27/36 | 0.64 |
+| Qwen3.5-4B + LoRA v2 (released) | 113/163 | 144/169 (85.2%) | 211/327 (64.5%) | 18/36 | 0.06 |
+| Qwen3.5-9B, untuned | 99/163 | **155/169 (91.7%)** | 166/327 (50.8%) | **32/36** | 0.52 |
+| Qwen3.5-9B + LoRA (v2 data) | 108/163 | 149/169 (88.2%) | 210/327 (64.2%) | 21/36 | 0.04 |
+
+Source: `data/eval/qwen35_9b_untuned__<set>.json`, `data/eval/qwen35_9b_lora_v2__<set>.json`.
+
+What this shows, stated plainly:
+- **The untuned 9B is the best model we have on real redesigns**: 155/169 on test_real_v1, and 32/36 on German
+  pages. We do not release it because the release is chosen on val, where it scores lower.
+- **Fine-tuning helped synthetic redesigns and gone rows at both sizes**: SWDE accuracy 139 -> 211 (4B) and
+  166 -> 210 (9B); wrongly repaired gone rows 64% -> 6% (4B) and 52% -> 4% (9B).
+- **Fine-tuning hurt German at both sizes**: 27 -> 18 of 36 (4B) and 32 -> 21 of 36 (9B). On all real redesigns it
+  cost the 9B 6 rows (155 -> 149); for the 4B the total moved by +2 rows (142 -> 144), which is no clear change.
+- **Likely reason** (not tested): the training data is 99.4% English (1,655 of 1,665 rows) and 94% comes from
+  SWDE, US sites from about 2011, while test_real_v1 is real 2024-2026 pages in 5 languages, 45% English.
+- **Next step:** training data from modern, multilingual pages.
 
 ## Limitations
 
@@ -222,11 +252,15 @@ returns now, the last known value and a pruned HTML snippet of at most 6,000 cha
 
 ## Data sources and licences
 
+- **This adapter: Apache-2.0.** The code (selector-repair repository): Apache-2.0. The dataset labels: CC-BY-4.0
+  (see the dataset card).
+- Base model: Qwen/Qwen3.5-4B, licence Apache-2.0 according to its Hugging Face page (API metadata, checked 11 Dec
+  2026).
 - SWDE (Hao et al., SIGIR 2011), from the GitHub mirror github.com/woailaosang/swde at commit
   e9b60dbbcb899d70e813e8b899b84e3540d540da. The mirror's CodePlex metadata names the Microsoft Reciprocal
-  License. _Owner: decide what this allows and state the licence here._
-- Real pairs: public pages from the Internet Archive's Wayback Machine. _Owner: decide the wording._
-- Base model: Qwen/Qwen3.5-4B. _Owner: copy its licence from its Hugging Face page._
+  License. This release does not redistribute SWDE pages.
+- Real pairs: public pages from the Internet Archive's Wayback Machine. Page content belongs to its owners and is
+  not redistributed; the dataset gives only URLs and Wayback timestamps.
 - **Base model as named by the adapter:** the adapter's `adapter_config.json` gives `base_model_name_or_path:
   togethercomputer/Qwen3.5-4B` (AutoScientist's training copy), not `Qwen/Qwen3.5-4B`. That repository is not
   public (Hugging Face API: 401, checked 10 Dec 2026), so we could not compare its weights with Qwen/Qwen3.5-4B.
