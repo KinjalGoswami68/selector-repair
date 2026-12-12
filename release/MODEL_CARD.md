@@ -19,7 +19,7 @@ page; it answers with a new selector, or says the field is gone.
 | frozen test set | base Qwen3.5-4B | base + the same verify-and-pick | this model + verify-and-pick (shipped) |
 |---|---|---|---|
 | synthetic redesigns of 16 unseen sites (test_swde_v1 accuracy) | 139/327 (42.5%) | 181/327 (55.4%) | **247/327 (75.5%)** |
-| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 0.64 | 0.43 | **0.06** |
+| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 64% | 43% | **6%** |
 | real redesigns, 12 sites, 5 languages (test_real_v1 accuracy) | 142/169 (84.0%) | 147/169 (87.0%) | **148/169 (87.6%)** |
 
 On real redesigns the tuned model is level with the base model given the same check: 148/169 against 147/169.
@@ -45,9 +45,13 @@ if result["verified"]:                 # one element with text on the full page
 
 ## Built with Adaption
 
-- **Adaptive Data:** pilot of 20 rows, then a full run on 1,361 rows. Our gate kept 18 of 20 in the pilot and
-  1,089 of 1,361 in the full run (with our answers). It also caught Adaption's own answers inventing a selector
-  on 61 of 272 gone rows (22%), so the adapter trains on our verified answers only.
+- **What trained the released adapter:** our own `train_export_v2.jsonl` (1,665 rows), uploaded raw as
+  selector-repair-train-v2. No row rewritten by Adaptive Data was used for training (0 of its 1,089 rewritten
+  prompts that passed our gate are in either training export).
+- **Adaptive Data (an audit of our labels):** pilot of 20 rows, then a full run on 1,361 rows. On Adaption's
+  rewritten prompts our answers passed our gate on 20 of 20 pilot rows and 1,089 of 1,361 full-run rows (the rest
+  had a changed HTML snippet). Adaption's own answers passed on 18 of 20 in the pilot and invented a selector on 61
+  of 272 gone rows (22%) in the full run. Adaption's quality grade was not recorded, so it is not reported.
 - **Visualize:** showed two gaps in the v1 training set: ratingValue had 6 rows, and only 10 gold selectors were
   attribute selectors, none with `data-*`. v2 added 300 "modernise" rows: attribute golds 10 -> 247 (233 with
   `data-*`), ratingValue 6 -> 12.
@@ -302,7 +306,9 @@ What this shows, stated plainly:
     changed 83% of selectors on repaired rows (904 of 1,089). Its selectors were longer (median 26 characters vs
     our 16). 310 of 1,361 were rejected, 106 of them for hashed class names
     (`data/rows/train_export_v1_theirs_report.json`);
-  - so the adapter trains on our own verified answers, never on Adaption's.
+  - none of these rewritten rows were used for training: both adapters were trained on our own exports, uploaded
+    raw (v1: `train_export_v1.jsonl`, v2: `train_export_v2.jsonl`); 0 of the 1,089 rewritten prompts are in
+    either export. Adaptive Data served as an audit of our labels.
 - **Visualize** on the v1 training set found two gaps. ratingValue had only 6 rows. Only 10 gold selectors (under
   1%) were attribute selectors, and none used a `data-*` attribute, although modern sites rely on them. Training
   data v2 (`train_export_v2.jsonl`, 1,665 rows) added 300 rows with a "modernise" redesign: hashed class names

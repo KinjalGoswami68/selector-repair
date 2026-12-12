@@ -115,7 +115,10 @@ def real_model_fn():
                                                                            device_map="auto"), adapter)
     # the adapter was trained on the multimodal wrapper (model.language_model.layers.N); the causal-LM class
     # names the same layers model.layers.N (found on the Kaggle eval, 10 Dec 2026)
-    raw = load_file(hf_hub_download(adapter, "adapter_model.safetensors"))
+    # SELECTOR_REPAIR_ADAPTER may be a Hub repo id or a local folder (e.g. the Kaggle model mount)
+    weights = (os.path.join(adapter, "adapter_model.safetensors") if os.path.isdir(adapter)
+               else hf_hub_download(adapter, "adapter_model.safetensors"))
+    raw = load_file(weights)
     set_peft_model_state_dict(model, {k.replace("model.language_model.", "model."): v for k, v in raw.items()})
     model.eval()
     return make_beam_model_fn(tok, model)

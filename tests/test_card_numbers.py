@@ -47,7 +47,8 @@ def test_glance_table_equals_locked_metrics(doc):
     block, rows = glance_rows(doc)
     assert len(rows) == 3
     assert "test_swde_v1 accuracy" in rows[0][0] and rows[0][1:] == [swde[s][0] for s in systems]
-    assert "false-repair" in rows[1][0] and rows[1][1:] == [swde[s][-1] for s in systems]
+    pct = lambda rate: f"{round(float(rate) * 100)}%"       # locked 0.64 -> card 64%
+    assert "false-repair" in rows[1][0] and rows[1][1:] == [pct(swde[s][-1]) for s in systems]
     assert "test_real_v1 accuracy" in rows[2][0] and rows[2][1:] == [real[s][0] for s in systems]
     # the two sentences under the table: real redesigns with the same check, and German (column 'de')
     count = lambda cell: cell.split(" ")[0]

@@ -9,16 +9,17 @@ the last value it scraped and the new page, and it returns a new selector, or sa
 - Full model card with every result: [release/MODEL_CARD.md](release/MODEL_CARD.md); dataset card:
   [release/DATASET_CARD.md](release/DATASET_CARD.md)
 
-Built for the Adaption "Adaptive Intelligence Challenge" (Dec 2026). The adapter was trained with Adaption
-AutoScientist on our own verified rows; Adaptive Data and Visualize were used to test and improve the data (see the
-model card).
+Built for the Adaption "Adaptive Intelligence Challenge" (Dec 2026). The released adapter was trained with Adaption
+AutoScientist on our own verified rows (`train_export_v2.jsonl`, uploaded raw). No row rewritten by Adaptive Data was
+used for training: Adaptive Data served as an audit of our labels, and Visualize showed two gaps that the v2 data
+filled (see the model card).
 
 ## Results at a glance
 
 | frozen test set | base Qwen3.5-4B | base + the same verify-and-pick | this model + verify-and-pick (shipped) |
 |---|---|---|---|
 | synthetic redesigns of 16 unseen sites (test_swde_v1 accuracy) | 139/327 (42.5%) | 181/327 (55.4%) | **247/327 (75.5%)** |
-| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 0.64 | 0.43 | **0.06** |
+| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 64% | 43% | **6%** |
 | real redesigns, 12 sites, 5 languages (test_real_v1 accuracy) | 142/169 (84.0%) | 147/169 (87.0%) | **148/169 (87.6%)** |
 
 On real redesigns the tuned model is level with the base model given the same check: 148/169 against 147/169.
