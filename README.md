@@ -13,6 +13,17 @@ Built for the Adaption "Adaptive Intelligence Challenge" (Dec 2026). The adapter
 AutoScientist on our own verified rows; Adaptive Data and Visualize were used to test and improve the data (see the
 model card).
 
+## Results at a glance
+
+| frozen test set | base Qwen3.5-4B | base + the same verify-and-pick | this model + verify-and-pick (shipped) |
+|---|---|---|---|
+| synthetic redesigns of 16 unseen sites (test_swde_v1 accuracy) | 139/327 (42.5%) | 181/327 (55.4%) | **247/327 (75.5%)** |
+| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 0.64 | 0.43 | **0.06** |
+| real redesigns, 12 sites, 5 languages (test_real_v1 accuracy) | 142/169 (84.0%) | 147/169 (87.0%) | **148/169 (87.6%)** |
+
+On real redesigns the tuned model is level with the base model given the same check: 148/169 against 147/169.
+German is worse, 23/36 against 30/36, and all 36 German rows come from one site, chefkoch.de.
+
 ## What it does
 
 The model answers JSON only:
@@ -25,7 +36,7 @@ The model answers JSON only:
 Three kinds of breakage: **loud** (the old selector matches nothing), **silent** (it still matches, but the wrong
 thing) and **gone** (the field was removed; the right answer is "gone", not an invented selector).
 
-## Headline results
+## All headline results
 
 Two frozen test sets, always reported separately. A prediction passes if its selector's first match on the full
 redesigned page gives the current value; on a gone row only "gone" passes.

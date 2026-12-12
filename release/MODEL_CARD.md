@@ -2,6 +2,10 @@
 license: apache-2.0
 base_model: Qwen/Qwen3.5-4B
 library_name: peft
+pipeline_tag: text-generation
+datasets:
+- Kinjalgoswami/selector-repair
+language: [en, de, hi, es, it]
 tags: [web-scraping, css-selectors, lora]
 ---
 
@@ -9,6 +13,62 @@ tags: [web-scraping, css-selectors, lora]
 
 Give it a field name, the CSS selector that broke after a site redesign, the last value it scraped, and the new
 page; it answers with a new selector, or says the field is gone.
+
+## Results at a glance
+
+| frozen test set | base Qwen3.5-4B | base + the same verify-and-pick | this model + verify-and-pick (shipped) |
+|---|---|---|---|
+| synthetic redesigns of 16 unseen sites (test_swde_v1 accuracy) | 139/327 (42.5%) | 181/327 (55.4%) | **247/327 (75.5%)** |
+| invents a selector when the field is gone (false-repair rate on gone rows, test_swde_v1) | 0.64 | 0.43 | **0.06** |
+| real redesigns, 12 sites, 5 languages (test_real_v1 accuracy) | 142/169 (84.0%) | 147/169 (87.0%) | **148/169 (87.6%)** |
+
+On real redesigns the tuned model is level with the base model given the same check: 148/169 against 147/169.
+German is worse, 23/36 against 30/36, and all 36 German rows come from one site, chefkoch.de.
+
+## Use it
+
+```python
+# from a clone of the GitHub repo; needs torch, transformers, peft and a GPU (we used a 16 GB T4, fp16)
+import sys; sys.path[:0] = ["src", "demo"]
+from drift.heal import heal
+from logic import real_model_fn        # Qwen/Qwen3.5-4B + this adapter, top 4 beams
+
+model_fn = real_model_fn()
+result = heal(new_page_html, "price", "span.price", "$25.00", model_fn)
+if result["verified"]:                 # one element with text on the full page
+    price = result["value"]
+```
+
+- Dataset (labels and rebuild guide): https://huggingface.co/datasets/Kinjalgoswami/selector-repair
+- Code, evaluation and `heal()`: https://github.com/KinjalGoswami68/selector-repair
+- Details: [How to use it](#how-to-use-it).
+
+## Built with Adaption
+
+- **Adaptive Data:** pilot of 20 rows, then a full run on 1,361 rows. Our gate kept 18 of 20 in the pilot and
+  1,089 of 1,361 in the full run (with our answers). It also caught Adaption's own answers inventing a selector
+  on 61 of 272 gone rows (22%), so the adapter trains on our verified answers only.
+- **Visualize:** showed two gaps in the v1 training set: ratingValue had 6 rows, and only 10 gold selectors were
+  attribute selectors, none with `data-*`. v2 added 300 "modernise" rows: attribute golds 10 -> 247 (233 with
+  `data-*`), ratingValue 6 -> 12.
+- **AutoScientist:** three runs. v1 (1,361 rows, LoRA r 16, 1 epoch) stopped after 1 of 3 iterations, win rate
+  0.4875. v2 (the 1,665-row v2 data, LoRA r 32, 2 epochs) used 3 of 3, win rate 0.6222: released. Run 3 trained
+  Qwen3.5-9B on the same v2 data (LoRA r 16, 4 epochs), win rate 0.5037; not released (val 108/163 vs 113/163).
+- **Verified data:** every training row passed our judge before it was saved (gold matches exactly one element
+  with the right text in the snippet and the full page). Rows are rebuilt from labels by
+  `scripts/rebuild_dataset.py`; 140 of 140 sampled rows rebuilt byte-identical.
+
+## Limitations (short)
+
+- German real redesigns got worse (23/36 against 30/36 with the same check), all from one site, chefkoch.de.
+- Training data is 99.4% English and 94% synthetic redesigns of 2011 SWDE pages.
+- ratingValue is rare in training: 12 of 1,665 rows.
+- In test_real_v1 the value is unchanged in 137 of 169 rows, which favours text search.
+- "Verified" means one real element with text, not the right value; a "gone" answer cannot be verified.
+
+Full list: [Limitations](#limitations).
+
+## How the release was chosen
 
 **Release: v2 with verify-and-pick** (Qwen3.5-4B + LoRA trained on `train_export_v2.jsonl`; the model returns its
 top 4 answers and `heal()` keeps the first one that matches exactly one element on the page). v2 was chosen by the
