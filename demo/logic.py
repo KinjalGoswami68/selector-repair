@@ -111,7 +111,8 @@ def real_model_fn():
     from peft import set_peft_model_state_dict
     from safetensors.torch import load_file
     tok = AutoTokenizer.from_pretrained(base)
-    model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float16,
+    dtype = torch.float16 if torch.cuda.is_available() else torch.float32     # fp16 on GPU (as evaluated); CPU: fp32
+    model = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base, torch_dtype=dtype,
                                                                            device_map="auto"), adapter)
     # the adapter was trained on the multimodal wrapper (model.language_model.layers.N); the causal-LM class
     # names the same layers model.layers.N (found on the Kaggle eval, 10 Dec 2026)

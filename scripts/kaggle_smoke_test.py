@@ -39,6 +39,7 @@ CODE_SLUG = "selector-repair-code"
 KERNEL_SLUG = "selector-repair-smoke-test"
 MODEL_SOURCE = f"{USER}/selector-repair-qwen35-4b-lora/transformers/v2/1"
 WORK = ROOT / "data" / "kaggle" / "smoke_test"
+WORK_CPU = ROOT / "data" / "kaggle" / "smoke_test_cpu"   # --cpu: same pages, 4 beams, float32 on Kaggle CPU
 
 # hand-made pages; the true value is never passed to heal(), only the last known value
 CASES = [
@@ -88,7 +89,9 @@ cfg = glob.glob('/kaggle/input/**/adapter_config.json', recursive=True)
 assert len(cfg) == 1, cfg
 os.environ['SELECTOR_REPAIR_ADAPTER'] = os.path.dirname(cfg[0])
 print('adapter folder:', os.environ['SELECTOR_REPAIR_ADAPTER'], sorted(os.listdir(os.environ['SELECTOR_REPAIR_ADAPTER'])))
-import torch; print('GPU:', torch.cuda.get_device_name(0), '| count', torch.cuda.device_count())"""
+import torch
+DEVICE = torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU (no GPU), float32'
+print('device:', DEVICE)"""
 
 RUN = r"""import json, hashlib, transformers, peft, torch
 CASES = json.loads(%r)
@@ -111,7 +114,8 @@ for c in CASES:
                              'last_known_value': c['last_known_value'], 'expected': c['expect'], 'result': out,
                              'model_answers': raw[0] if raw else None, 'as_expected': ok})
 ad = os.environ['SELECTOR_REPAIR_ADAPTER']
-results['run_info'] = {'gpu': torch.cuda.get_device_name(0), 'transformers': transformers.__version__,
+results['ran_on'] = DEVICE
+results['run_info'] = {'device': DEVICE, 'transformers': transformers.__version__,
                        'peft': peft.__version__, 'torch': torch.__version__, 'adapter_folder': ad,
                        'adapter_sha256': {f: hashlib.sha256(open(os.path.join(ad, f), 'rb').read()).hexdigest()
                                           for f in ('adapter_config.json', 'adapter_model.safetensors')}}
@@ -119,31 +123,37 @@ json.dump(results, open('/kaggle/working/smoke_results.json', 'w'), indent=2, en
 print(json.dumps(results, indent=2, ensure_ascii=False, default=str))"""
 
 
-def write() -> None:
-    if WORK.exists():
-        shutil.rmtree(WORK)
-    code = WORK / "code"
+def write(cpu: bool = False) -> Path:
+    """Package the code and the kernel; returns the work folder. cpu: no GPU, own slug and folder."""
+    work, slug = (WORK_CPU, KERNEL_SLUG + "-cpu") if cpu else (WORK, KERNEL_SLUG)
+    if work.exists():
+        shutil.rmtree(work)
+    code = work / "code"
     (code / "repo").mkdir(parents=True)
     tar = subprocess.run(["git", "archive", "--format=tar", "HEAD"], cwd=ROOT, capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(tar)) as t:
         t.extractall(code / "repo", filter="data")
     (code / "dataset-metadata.json").write_text(json.dumps(
         {"title": CODE_SLUG, "id": f"{USER}/{CODE_SLUG}", "licenses": [{"name": "apache-2.0"}]}, indent=2))
-    kern = WORK / "kernel"
+    kern = work / "kernel"
     kern.mkdir()
-    cells = [("markdown", "# selector-repair: smoke test of the model card's Use it block"),
-             ("code", SETUP), ("code", RUN % (json.dumps(CASES), use_it_block()))]
+    title = "# selector-repair: smoke test of the model card's Use it block" + (" (Kaggle CPU, float32)" if cpu else "")
+    cells = [("markdown", title), ("code", SETUP), ("code", RUN % (json.dumps(CASES), use_it_block()))]
     (kern / "smoke_test.ipynb").write_text(json.dumps(notebook(cells), indent=1, ensure_ascii=False) + "\n",
                                            encoding="utf-8")
-    (kern / "kernel-metadata.json").write_text(json.dumps(
-        {"id": f"{USER}/{KERNEL_SLUG}", "title": KERNEL_SLUG.replace("-", " "), "code_file": "smoke_test.ipynb",
-         "language": "python", "kernel_type": "notebook", "is_private": "true", "enable_gpu": "true",
-         "enable_internet": "true", "machine_shape": "NvidiaTeslaT4", "dataset_sources": [f"{USER}/{CODE_SLUG}"],
-         "model_sources": [MODEL_SOURCE], "competition_sources": [], "kernel_sources": []}, indent=2) + "\n")
+    meta = {"id": f"{USER}/{slug}", "title": slug.replace("-", " "), "code_file": "smoke_test.ipynb",
+            "language": "python", "kernel_type": "notebook", "is_private": "true",
+            "enable_gpu": "false" if cpu else "true", "enable_internet": "true",
+            "dataset_sources": [f"{USER}/{CODE_SLUG}"], "model_sources": [MODEL_SOURCE],
+            "competition_sources": [], "kernel_sources": []}
+    if not cpu:
+        meta["machine_shape"] = "NvidiaTeslaT4"
+    (kern / "kernel-metadata.json").write_text(json.dumps(meta, indent=2) + "\n")
+    return work
 
 
-def push_code() -> None:
-    code = str(WORK / "code")
+def push_code(work: Path) -> None:
+    code = str(work / "code")
     p = kaggle("datasets", "version", "-p", code, "-m", "code at HEAD", "--dir-mode", "zip", check=False)
     if p.returncode != 0 or "not found" in (p.stdout + p.stderr).lower():
         kaggle("datasets", "create", "-p", code, "--dir-mode", "zip")      # private by default
@@ -158,17 +168,19 @@ def main() -> int:
     utf8_stdout()
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--cpu", action="store_true", help="Kaggle CPU, float32 (slow); own kernel and folder")
     args = ap.parse_args()
-    write()
-    print(f"wrote {WORK}")
+    work = write(cpu=args.cpu)
+    slug = KERNEL_SLUG + ("-cpu" if args.cpu else "")
+    print(f"wrote {work}")
     if args.dry_run:
         return 0
-    push_code()
+    push_code(work)
     time.sleep(60)                          # let the new dataset version propagate before the kernel mounts it
-    kaggle("kernels", "push", "-p", str(WORK / "kernel"))
-    state = wait_kernel(max_hours=2.0, slug=KERNEL_SLUG)
-    out = WORK / "output"
-    kaggle("kernels", "output", f"{USER}/{KERNEL_SLUG}", "-p", str(out), check=False)
+    kaggle("kernels", "push", "-p", str(work / "kernel"))
+    state = wait_kernel(max_hours=8.0 if args.cpu else 2.0, slug=slug)
+    out = work / "output"
+    kaggle("kernels", "output", f"{USER}/{slug}", "-p", str(out), check=False)
     res = out / "smoke_results.json"
     if state != "complete" or not res.exists():
         raise SystemExit(f"kernel finished with status {state}; log in {out}")
