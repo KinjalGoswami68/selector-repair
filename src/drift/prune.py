@@ -314,7 +314,7 @@ def prune(html: str, keep_selector: str | None = None, budget_chars: int = 6000)
 
     keep_selector is FOR TESTS ONLY. Choosing the window from the true target leaks the answer,
     because at inference time nobody knows where the target is. Dataset rows must use the M3
-    anchor picker instead (see the project notes, "Design rule for M3").
+    anchor picker instead (drift.anchor.pick_anchor).
 
     If keep_selector is given, its FIRST match is guaranteed to be in the output, whole, even if
     that element alone is bigger than the budget (then the output is just it plus its ancestors).

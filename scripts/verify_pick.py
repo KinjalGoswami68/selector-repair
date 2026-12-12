@@ -1,4 +1,4 @@
-r"""Apply the verify-and-pick rule (locked in the project notes, owner 10 Dec 2026) to top-4 beam candidates, then score.
+r"""Apply the verify-and-pick rule (locked by the owner on 10 Dec 2026, before any test run) to top-4 beam candidates, then score.
 
     .venv\Scripts\python scripts\verify_pick.py --model qwen35_4b_untuned --sets val_real_v1 val_swde_v1
     .venv\Scripts\python scripts\verify_pick.py --model qwen35_4b_lora_v1 --sets test_real_v1 test_swde_v1

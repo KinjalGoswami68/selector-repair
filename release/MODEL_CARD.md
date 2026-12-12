@@ -213,8 +213,10 @@ What this shows, stated plainly:
 
 - **German real redesigns got worse.** On test_real_v1, v2 gets 18 of 36 German rows against 27 of 36 for the
   untuned model (v1: 14). English rose from 61 to 71 of 76, so the total moved by only 2 rows (142 -> 144): the
-  real-redesign gain is within 2 rows and should not be read as a real improvement. If you scrape German sites,
-  test the untuned model and this adapter on your own pages first.
+  real-redesign gain is within 2 rows and should not be read as a real improvement. **All 36 German rows come from
+  one site, chefkoch.de** (12 rows each for author, name and ratingValue), so this measures one German site, not
+  German pages in general. If you scrape German sites, test the untuned model and this adapter on your own pages
+  first.
 - **Mostly English training.** 99.4% of v2 training rows are English (1,655 of 1,665; hi 8, ru 2) and 94% are
   SWDE, while test_real_v1 is 45% English. Source: `data/rows/train_export_v2_report.json`.
 - **Ratings are rare.** ratingValue has 6 training rows in v1 and 12 of 1,665 in v2. Source:

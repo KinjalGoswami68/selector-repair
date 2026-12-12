@@ -409,8 +409,8 @@ def rebuild_page(root: str | Path, row: Row) -> str:
 
 
 def score_prediction(root: str | Path, row: Row, prediction: dict) -> dict:
-    """Score ANY prediction {"status": ..., "selector": ...} against a row by the scoring rule in
-    the project notes (FIRST match on the full page). Rebuilds the row's page and its siblings from the stored
+    """Score ANY prediction {"status": ..., "selector": ...} against a row by the scoring rule
+    (FIRST match on the full page). Rebuilds the row's page and its siblings from the stored
     recipe and sibling ids; no pages are stored.
 
     Returns {"page_pass", "page_unique", "sibling_pass", "sibling_n"}. A "gone" prediction passes only

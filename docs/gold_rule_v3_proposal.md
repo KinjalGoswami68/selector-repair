@@ -47,4 +47,4 @@ episode's rows, and that is not re-simulated (the stored gold equals today's sho
 
 ## If built
 A one-function change in `drift.build.build_episode` (the `ranked` ordering), a new seed/name for the build, the
-same Gate, verifier and export checks, and a rule decision recorded in the project notes before any test result is seen.
+same Gate, verifier and export checks, and a rule decision written down before any test result is seen.

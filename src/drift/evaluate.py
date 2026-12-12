@@ -1,6 +1,6 @@
 """M6 evaluation: parse raw model text, score it with the scoring rule, aggregate the metrics.
 
-Scoring rule (the project notes): FIRST match on the FULL redesigned page; page_unique is reported separately.
+Scoring rule: FIRST match on the FULL redesigned page; page_unique is reported separately.
   SWDE rows    -> drift.build.score_prediction (rebuilds the page and its siblings from the stored recipe).
   Wayback rows -> the cached NEW snapshot (data/raw/wayback, read offline); real rows have no siblings.
 A "gone" prediction is right only on gone rows; a selector on a gone row is a FALSE REPAIR.

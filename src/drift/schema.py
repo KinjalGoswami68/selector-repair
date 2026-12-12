@@ -37,7 +37,7 @@ class Row:
     gold_selector: str | None
     change_types: list[str] = field(default_factory=list)
     split: str = "train"
-    # M3: provenance, so every SWDE row can be rebuilt (rebuild rule in the project notes)
+    # M3: provenance, so every SWDE row can be rebuilt (the rebuild rule)
     vertical: str | None = None
     page_id: str | None = None
     recipe: dict | None = None           # the full concrete recipe (drift.changes)

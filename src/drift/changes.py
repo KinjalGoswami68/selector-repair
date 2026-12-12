@@ -5,7 +5,7 @@ A RECIPE is a JSON-able dict, fully concrete (no randomness left in it):
 The site-level part (case, break, noise) is chosen ONCE per (site, field) by make_site_recipe, so every
 page of that site gets the same redesign, like a real template change. The row-level part (value_change,
 decoy text) is filled in per page by make_row_recipe from the row seed. apply_recipe(html, value, recipe)
-then rebuilds the redesigned page exactly; that is the rebuild rule in the project notes.
+then rebuilds the redesigned page exactly; that is the rebuild rule.
 
 The target element is tracked with a private attribute (MARKER) while editing and removed before the
 page is used anywhere. Ops address elements relative to the target ("ancestor at depth 2"), which is

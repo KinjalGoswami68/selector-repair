@@ -106,7 +106,7 @@ def real_model_fn():
     import torch
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    base, adapter = "Qwen/Qwen3.5-4B", os.environ.get("SELECTOR_REPAIR_ADAPTER", "OWNER/selector-repair-qwen35-4b-lora")
+    base, adapter = "Qwen/Qwen3.5-4B", os.environ.get("SELECTOR_REPAIR_ADAPTER", "Kinjalgoswami/selector-repair-qwen35-4b-lora")
     from huggingface_hub import hf_hub_download
     from peft import set_peft_model_state_dict
     from safetensors.torch import load_file

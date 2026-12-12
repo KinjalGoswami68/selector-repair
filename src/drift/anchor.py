@@ -1,6 +1,6 @@
 """Pick where to look on a redesigned page, using ONLY what a real user would know at inference time.
 
-Anti-leakage rule (the project notes): the snippet window must never be chosen using the true target.
+Anti-leakage rule: the snippet window must never be chosen using the true target.
 pick_anchor therefore takes exactly four inputs: the new page, the field name, the old selector and
 the last known value. It never receives the true value, the gold selector or the target element.
 tests/test_anchor.py fails if that signature changes or if the builder passes it anything else.

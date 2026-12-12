@@ -2,7 +2,7 @@ r"""Write notebooks/kaggle_beam_eval/: top-4 candidates per row (beam search) fo
 
     .venv\Scripts\python scripts\make_kaggle_beam_notebook.py
 
-The rule (locked in the project notes, owner 10 Dec 2026) needs the model's top 4 answers: beam search, 4 beams, 4 returned,
+The rule (locked by the owner on 10 Dec 2026, before any test run) needs the model's top 4 answers: beam search, 4 beams, 4 returned,
 same prompt and template, max 128 new tokens, thinking off. Cells are DERIVED from the untuned notebook
 (scripts/make_kaggle_notebook.py CELLS) by fixed replacements that must each hit exactly once, so prompts, chat
 template, thinking switch, fp16 and max 128 new tokens stay identical. Differences:

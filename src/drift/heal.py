@@ -68,7 +68,7 @@ def verify(selector: str, html) -> tuple[bool, str, str | None]:
 
 
 def pick(replies: list[str], html) -> dict:
-    """The verify-and-pick rule (owner, 10 Dec 2026, locked in the project notes). replies = the model's answers in rank order
+    """The verify-and-pick rule (owner, 10 Dec 2026, locked before any test run). replies = the model's answers in rank order
     (beam order). If the TOP answer is gone -> gone. Otherwise the FIRST answer that parses as a repaired selector and
     verifies (valid CSS, exactly one element, non-empty text on the full page). If none does, the top answer as it is.
     Only the page is read. -> {"index", "pred" (parsed dict or None), "parse", "verified", "reason", "value"}."""
