@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import shutil
 import struct
 import subprocess
@@ -141,7 +142,9 @@ def push_dataset(run: str, pkg: Path = PKG, slug: str = ADAPTER_SLUG) -> None:
 def wait_kernel(max_hours: float = 4.0, slug: str = KERNEL_SLUG) -> str:
     end = time.time() + max_hours * 3600
     while time.time() < end:
-        s = kaggle("kernels", "status", f"{USER}/{slug}", check=False).stdout.lower()
+        # read only Kaggle's status value: a network error message also contains the word "error" (12 Dec 2026)
+        m = re.search(r"KernelWorkerStatus\.(\w+)", kaggle("kernels", "status", f"{USER}/{slug}", check=False).stdout)
+        s = m.group(1).lower() if m else ""
         for word in ("complete", "error", "cancel"):
             if word in s:
                 return word
